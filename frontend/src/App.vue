@@ -1,26 +1,53 @@
+<script setup>
+import { onMounted, ref, watch } from 'vue';
+
+const sidebarVisible = ref(localStorage.getItem('hr-sidebar-hidden') !== 'true');
+const darkMode = ref(localStorage.getItem('hr-theme') === 'dark');
+function toggleSidebar() { sidebarVisible.value = !sidebarVisible.value; }
+function toggleTheme() { darkMode.value = !darkMode.value; }
+watch(sidebarVisible, value => localStorage.setItem('hr-sidebar-hidden', String(!value)));
+watch(darkMode, value => {
+  localStorage.setItem('hr-theme', value ? 'dark' : 'light');
+  document.documentElement.dataset.theme = value ? 'dark' : 'light';
+});
+onMounted(() => { document.documentElement.dataset.theme = darkMode.value ? 'dark' : 'light'; });
+</script>
+
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'sidebar-hidden': !sidebarVisible }">
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark"><span>س</span></div>
         <div><strong>سِجل</strong><small>إدارة الموارد البشرية</small></div>
       </div>
-      <div class="side-caption">القائمة الرئيسية</div>
+      <div class="side-caption">إدارة السجلات</div>
       <nav>
-        <RouterLink to="/employees/new" class="nav-item">
-          <span class="nav-icon">＋</span><span>إضافة موظف</span>
+        <RouterLink to="/employees/new" class="nav-item" active-class="nav-item-active">
+          <span class="nav-icon" aria-hidden="true">＋</span><span>تسجيل موظف جديد</span>
         </RouterLink>
       </nav>
       <div class="sidebar-note">
         <span class="note-dot"></span>
-        <span>نظام إدارة بيانات الأفراد<br><small>البيئة الداخلية · الإصدار ١.٠</small></span>
+        <span>بيانات الوحدة محفوظة<br><small>نظام الموارد البشرية · ١.٠</small></span>
       </div>
       <div class="side-bottom"><span class="tiny-seal">و</span><span>وحدة الموارد البشرية</span></div>
     </aside>
     <main class="main-area">
       <header class="topbar">
-        <div class="crumb"><span>الرئيسية</span><b>/</b><strong>سجلات الأفراد</strong></div>
-        <div class="topbar-right"><span class="status-pill"><i></i>النظام يعمل</span><span class="avatar">م</span></div>
+        <div class="topbar-start">
+          <button class="toolbar-button sidebar-toggle" type="button" :aria-label="sidebarVisible ? 'إخفاء القائمة الجانبية' : 'إظهار القائمة الجانبية'" :aria-expanded="sidebarVisible" @click="toggleSidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="crumb"><span>الوحدة</span><b>/</b><strong>الموارد البشرية</strong></div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-pill"><i></i>النظام يعمل</span>
+          <button class="toolbar-button theme-toggle" type="button" :aria-label="darkMode ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'" :aria-pressed="darkMode" @click="toggleTheme">
+            <svg v-if="!darkMode" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z"/></svg>
+            <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <span class="avatar">م</span>
+        </div>
       </header>
       <div class="page-content">
         <RouterView />

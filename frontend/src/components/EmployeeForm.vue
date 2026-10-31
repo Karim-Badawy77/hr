@@ -91,9 +91,19 @@ function submit() {
 </script>
 
 <template>
+  <div class="form-layout">
+  <nav class="form-rail" aria-label="أقسام نموذج الموظف">
+    <p>أقسام النموذج</p>
+    <a href="#basics"><i>١</i>البيانات الأساسية</a>
+    <a href="#social"><i>٢</i>الحالة الاجتماعية</a>
+    <a href="#qualifications"><i>٣</i>المؤهلات والدورات</a>
+    <a href="#career"><i>٤</i>السجل الوظيفي</a>
+    <a href="#additional"><i>٥</i>بيانات إضافية</a>
+    <div class="rail-hint"><b>تلميح</b><span>يمكنك حفظ البيانات الأساسية أولاً ثم استكمال السجل لاحقاً.</span></div>
+  </nav>
   <form class="employee-form" @submit.prevent="submit">
     <div v-if="error" class="alert error">{{ error }}</div>
-    <section class="form-section">
+    <section id="basics" class="form-section">
       <div class="section-head"><span class="section-number">٠١</span><div><h2>البيانات الأساسية</h2><p>المعلومات الشخصية والبيانات العسكرية</p></div></div>
       <div class="identity-layout">
         <div class="photo-box" @click="imageInput?.click()">
@@ -119,7 +129,7 @@ function submit() {
         </div>
       </div>
     </section>
-    <section class="form-section">
+    <section id="social" class="form-section">
       <div class="section-head"><span class="section-number">٠٢</span><div><h2>الحالة الاجتماعية</h2><p>بيانات الأسرة ومحل الإقامة</p></div></div>
       <div class="field-grid">
         <label class="field"><span>الحالة الاجتماعية</span><select v-model="form.social.maritalStatus"><option value="">اختر الحالة</option><option>اعزب</option><option>متزوج</option><option>ارمل</option><option>مطلق</option></select></label>
@@ -129,7 +139,7 @@ function submit() {
         <label class="field field-wide"><span>العنوان</span><input v-model="form.social.address" placeholder="العنوان بالتفصيل" /></label>
       </div>
     </section>
-    <section class="form-section">
+    <section id="qualifications" class="form-section">
       <div class="section-head"><span class="section-number">٠٣</span><div><h2>المؤهلات والدورات</h2><p>التخصص العلمي والدورات العسكرية والمدنية</p></div></div>
       <div class="field-grid">
         <label class="field"><span>الدفعة / الفصل</span><input v-model="form.qualifications.class" /></label>
@@ -151,7 +161,7 @@ function submit() {
         <label><input v-model="form.qualifications.phd" type="checkbox" /> دكتوراه</label>
       </div>
     </section>
-    <section class="form-section">
+    <section id="career" class="form-section">
       <div class="section-head"><span class="section-number">٠٤</span><div><h2>السجل الوظيفي والتقييمات</h2><p>تقارير الأداء والترقيات واللغات والمناصب</p></div></div>
       <div class="repeat-block">
         <div class="repeat-title"><b>اختبارات الترقية</b><button type="button" class="text-button" @click="add('qualifications.promotionEvaluation', { name: '', date: '', grade: '' })">＋ إضافة</button></div>
@@ -170,7 +180,7 @@ function submit() {
         <div v-for="(item, i) in form.previousPositions" :key="i" class="repeat-row"><input v-model="item.position" placeholder="المسمى الوظيفي" /><input v-model="item.startAt" type="date" /><span></span><button type="button" class="remove-button" @click="remove('previousPositions', i)">×</button></div>
       </div>
     </section>
-    <section class="form-section">
+    <section id="additional" class="form-section">
       <div class="section-head"><span class="section-number">٠٥</span><div><h2>المأموريات والجزاءات</h2><p>الانتدابات والسفر والملاحظات الإدارية</p></div></div>
       <div class="repeat-block">
         <div class="repeat-title"><b>بعثات ومأموريات</b><button type="button" class="text-button" @click="add('travel', { country: '', cause: '', from: '', to: '' })">＋ إضافة</button></div>
@@ -191,4 +201,5 @@ function submit() {
     </section>
     <div class="form-actions"><span><i>*</i> حقول مطلوبة</span><div><RouterLink v-if="isEdit" class="button secondary" :to="`/employees/${employee._id}`">إلغاء</RouterLink><button class="button primary" type="submit" :disabled="saving"><span v-if="saving" class="spinner small"></span>{{ saving ? 'جارٍ الحفظ…' : (isEdit ? 'حفظ التعديلات' : 'حفظ بيانات الموظف') }} <b>←</b></button></div></div>
   </form>
+  </div>
 </template>
