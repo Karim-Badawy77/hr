@@ -53,12 +53,12 @@
   {
   {
   name: بكالوريوس هندسة ميكانيكا صواريخ,
-  acheived: 30/06/2025,
+  acheivedAt: 30/06/2025,
   grade: جيد جدا
   },
   {
   name: ماجيستير هايدروليك,
-  acheived: 20/10/2026,
+  acheivedAt: 20/10/2026,
   grade:
   }
   }
@@ -128,11 +128,11 @@
 - {
   {
   position: فرع ك م ل96 صار م ط,
-  from: 01/07/2025 // تاريخ الشغل
+  startAt: 01/07/2025 // تاريخ الشغل
   },
   {
   position: ضابط اصلاح ورشة 60,
-  from: 01/07/2026
+  startAt: 01/07/2026
   }
   }
 
@@ -182,7 +182,7 @@ using superpowers skill make a human resourses web app with
 - express+mongodb+mongoose+restapi+mvc in backend
 - vue in frontend
 - project folder structure is 3 folders
-    - forntend
+    - frontend
     - backend
     - uploads //images uploaded
 - all project data and ui are in arabic
