@@ -1,6 +1,8 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 
+const millBaseName = import.meta.env.VITE_MILL_BASE_NAME || 'الوحدة';
+const hrName = import.meta.env.VITE_HR_NAME || 'الموارد البشرية';
 const sidebarVisible = ref(localStorage.getItem('hr-sidebar-hidden') !== 'true');
 const darkMode = ref(localStorage.getItem('hr-theme') === 'dark');
 function toggleSidebar() { sidebarVisible.value = !sidebarVisible.value; }
@@ -28,7 +30,7 @@ onMounted(() => { document.documentElement.dataset.theme = darkMode.value ? 'dar
       </nav>
       <div class="sidebar-note">
         <span class="note-dot"></span>
-        <span>بيانات الوحدة محفوظة<br><small>نظام الموارد البشرية · ١.٠</small></span>
+        <span>بيانات {{ millBaseName }} محفوظة<br><small>نظام الموارد البشرية · ١.٠</small></span>
       </div>
       <div class="side-bottom"><span class="tiny-seal">و</span><span>وحدة الموارد البشرية</span></div>
     </aside>
@@ -38,7 +40,7 @@ onMounted(() => { document.documentElement.dataset.theme = darkMode.value ? 'dar
           <button class="toolbar-button sidebar-toggle" type="button" :aria-label="sidebarVisible ? 'إخفاء القائمة الجانبية' : 'إظهار القائمة الجانبية'" :aria-expanded="sidebarVisible" @click="toggleSidebar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <div class="crumb"><span>الوحدة</span><b>/</b><strong>الموارد البشرية</strong></div>
+          <div class="crumb"><span>{{ millBaseName }}</span><b>/</b><strong>{{ hrName }}</strong></div>
         </div>
         <div class="topbar-right">
           <span class="status-pill"><i></i>النظام يعمل</span>
