@@ -12,22 +12,27 @@ async function request(path, options = {}) {
 }
 
 export const getRanks = () => request("/ranks");
+
 export const getEmployee = (id) =>
     request(`/employees/${encodeURIComponent(id)}`);
+
 export const createEmployee = (data) =>
     request("/employees", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
     });
+
 export const updateEmployee = (id, data) =>
     request(`/employees/${encodeURIComponent(id)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
     });
+
 export const deleteEmployee = (id) =>
     request(`/employees/${encodeURIComponent(id)}`, { method: "DELETE" });
+
 export const uploadImage = (id, file) => {
     const body = new FormData();
     body.append("image", file);

@@ -99,7 +99,7 @@ function submit() {
     <a href="#qualifications"><i>٣</i>المؤهلات والدورات</a>
     <a href="#career"><i>٤</i>السجل الوظيفي</a>
     <a href="#additional"><i>٥</i>بيانات إضافية</a>
-    <div class="rail-hint"><b>تلميح</b><span>يمكنك حفظ البيانات الأساسية أولاً ثم استكمال السجل لاحقاً.</span></div>
+    <div class="rail-hint"><b>ملاحظة</b><span>يمكنك حفظ البيانات الأساسية أولاً ثم استكمال السجل لاحقاً.</span></div>
   </nav>
   <form class="employee-form" @submit.prevent="submit">
     <div v-if="error" class="alert error">{{ error }}</div>
