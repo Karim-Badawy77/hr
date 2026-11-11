@@ -19,7 +19,7 @@
    npm install
    ```
 
-2. انسخ `.env.example` إلى `.env` واضبط `MONGODB_URI`. متغيرات Cloudinary اختيارية؛ إذا لم تُضبط، تُحفظ الصور في `UPLOAD_DIR`.
+2. انسخ `.env.example` إلى `.env` واضبط `MONGODB_URI`. اترك `VITE_API_BASE_URL` فارغًا للنشر على Render (يستخدم `/hr` على نفس النطاق)، واضبطه على `http://localhost:3000/hr` للتطوير المحلي عند الحاجة. متغيرات Cloudinary اختيارية؛ إذا لم تُضبط، تُحفظ الصور في `UPLOAD_DIR`.
 3. شغّل الواجهة والخادم معًا:
 
    ```bash

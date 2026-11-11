@@ -1,4 +1,4 @@
-const baseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/hr";
+const baseUrl = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:3000/hr" : "/hr");
 
 async function request(path, options = {}) {
     const response = await fetch(`${baseUrl}${path}`, options);
