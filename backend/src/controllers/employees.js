@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Employee } from '../models/employee.js';
+import { publicImageUrl, removeImage, storeImage } from '../services/image-storage.js';
 
 const notFound = () => Object.assign(new Error('لم يتم العثور على الموظف'), { status: 404 });
 
@@ -16,6 +17,7 @@ export async function getEmployee(req, res) {
   ensureId(req.params.id);
   const employee = await Employee.findOne({ _id: req.params.id, deletedAt: null });
   if (!employee) throw notFound();
+  if (employee.image) employee.image = publicImageUrl(employee.image);
   res.json(employee);
 }
 
@@ -23,10 +25,11 @@ export async function updateEmployee(req, res) {
   ensureId(req.params.id);
   const employee = await Employee.findOneAndUpdate(
     { _id: req.params.id, deletedAt: null },
-    { $set: req.body },
+    { $set: req.body, $unset: { 'social.address': 1 } },
     { new: true, runValidators: true, overwrite: false },
   );
   if (!employee) throw notFound();
+  if (employee.image) employee.image = publicImageUrl(employee.image);
   res.json(employee);
 }
 
@@ -44,19 +47,27 @@ export async function deleteEmployee(req, res) {
 export async function replaceEmployeeImage(req, res) {
   ensureId(req.params.id);
   if (!req.file) throw Object.assign(new Error('يرجى اختيار صورة صالحة'), { status: 400 });
-  const employee = await Employee.findOne({ _id: req.params.id, deletedAt: null });
+  const employee = await Employee.findOne({ _id: req.params.id, deletedAt: null }).select('milId image');
   if (!employee) {
-    await req.removeUpload?.(req.file.path);
     throw notFound();
   }
+  const extension = ({ 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' })[req.file.mimetype];
+  const imageUrl = await storeImage(req.file.buffer, { milId: employee.milId, extension });
   const previousPath = employee.image;
-  employee.image = `/uploads/${req.file.filename}`;
+  employee.image = imageUrl;
   try {
     await employee.save();
   } catch (error) {
-    await req.removeUpload?.(req.file.path);
+    await removeImage(imageUrl);
     throw error;
   }
-  if (previousPath) await req.removeUpload?.(req.previousUploadPath?.(previousPath));
+  if (previousPath && previousPath !== imageUrl) await removeImage(previousPath);
+  employee.image = publicImageUrl(employee.image);
   res.json({ url: employee.image, employee });
+}
+
+export async function listEmployees(req, res) {
+  const employees = await Employee.find({ deletedAt: null });
+  for (const employee of employees) if (employee.image) employee.image = publicImageUrl(employee.image);
+  res.json(employees);
 }

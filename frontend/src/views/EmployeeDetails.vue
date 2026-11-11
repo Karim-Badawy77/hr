@@ -68,12 +68,12 @@ onMounted(load);
         <h3><span>٠٢</span>الحالة الاجتماعية</h3><div class="detail-grid">
           <div><small>الحالة الاجتماعية</small><b>{{ display(employee.social?.maritalStatus) }}</b></div><div><small>الديانة</small><b>{{ display(employee.social?.religion) }}</b></div>
           <div><small>الأبناء</small><b>{{ employee.social?.offspring?.male || 0 }} ذكور · {{ employee.social?.offspring?.female || 0 }} إناث</b></div>
-          <div class="detail-wide"><small>العنوان</small><b>{{ display(employee.social?.address) }}</b></div>
+          <div><small>المحافظة</small><b>{{ display(employee.social?.governorate) }}</b></div><div class="detail-wide"><small>تفاصيل العنوان</small><b>{{ display(employee.social?.addressDetail) }}</b></div>
         </div>
       </div>
       <div class="details-section">
         <h3><span>٠٣</span>المؤهلات والدورات</h3><div class="detail-grid">
-          <div><small>الدفعة / الفصل</small><b>{{ display(employee.qualifications?.class) }}</b></div><div><small>التخصص</small><b>{{ display(employee.qualifications?.specialty) }}</b></div>
+          <div><small>الدفعة</small><b>{{ display(employee.qualifications?.class) }}</b></div><div><small>الكلية</small><b>{{ display(employee.qualifications?.college) }}</b></div><div><small>التقدير</small><b>{{ display(employee.qualifications?.grade) }}</b></div><div><small>التخصص</small><b>{{ display(employee.qualifications?.specialty) }}</b></div>
           <div v-for="key in ['arkan', 'naserAcademy', 'msc', 'phd']" :key="key"><small>{{ ({ arkan: 'أركان حرب', naserAcademy: 'أكاديمية ناصر', msc: 'ماجستير', phd: 'دكتوراه' })[key] }}</small><b>{{ employee.qualifications?.[key] ? 'حاصل عليها' : 'غير حاصل' }}</b></div>
         </div>
         <div v-for="group in ['military', 'civil']" :key="group" class="details-table"><h4>{{ group === 'military' ? 'الدورات العسكرية' : 'المؤهلات المدنية' }}</h4><p v-if="!employee.qualifications?.[group]?.length" class="muted">لا توجد بيانات</p><div v-for="item in employee.qualifications?.[group]" :key="item._id" class="record-row"><b>{{ item.name }}</b><span>{{ formatDate(item.achievedAt) }}</span><span>{{ display(item.grade) }}</span></div></div>
