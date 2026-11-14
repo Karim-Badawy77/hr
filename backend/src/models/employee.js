@@ -75,7 +75,7 @@ const employeeSchema = new mongoose.Schema(
             trim: true,
             unique: true,
         },
-        seniorityId: { type: String, trim: true, sparse: true, unique: true },
+        seniorityId: { type: String, trim: true },
         nationalId: {
             type: String,
             trim: true,
@@ -124,8 +124,8 @@ const employeeSchema = new mongoose.Schema(
             {
                 from: String,
                 to: String,
-                direct: String,
-                approved: String,
+                direct: { type: String, enum: [...QUALIFICATION_GRADES, ''] },
+                approved: { type: String, enum: [...QUALIFICATION_GRADES, ''] },
                 degree: { type: Number, min: 0, max: 100 },
             },
         ],

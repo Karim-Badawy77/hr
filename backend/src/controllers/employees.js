@@ -23,12 +23,18 @@ export async function getEmployee(req, res) {
 
 export async function updateEmployee(req, res) {
   ensureId(req.params.id);
-  const employee = await Employee.findOneAndUpdate(
-    { _id: req.params.id, deletedAt: null },
-    { $set: req.body, $unset: { 'social.address': 1 } },
-    { new: true, runValidators: true, overwrite: false },
-  );
+  const employee = await Employee.findOne({ _id: req.params.id, deletedAt: null });
   if (!employee) throw notFound();
+  const editableFields = [
+    'image', 'rank', 'name', 'milId', 'seniorityId', 'nationalId', 'dates',
+    'height', 'weight', 'phones', 'social', 'qualifications', 'reports',
+    'travel', 'previousPositions', 'penalties', 'health', 'notes',
+  ];
+  for (const field of editableFields) {
+    if (Object.hasOwn(req.body, field)) employee.set(field, req.body[field]);
+  }
+  employee.set('social.address', undefined);
+  await employee.save();
   if (employee.image) employee.image = publicImageUrl(employee.image);
   res.json(employee);
 }

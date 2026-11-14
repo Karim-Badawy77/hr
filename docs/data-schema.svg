@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120" role="img" aria-labelledby="title desc">
+  <title id="title">HR Data Schema</title>
+  <desc id="desc">MongoDB schema diagram showing Employee and Group collections and their relationship.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f8fc"/><stop offset="1" stop-color="#eaf0f7"/></linearGradient>
+    <linearGradient id="emp" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#163e55"/><stop offset="1" stop-color="#247285"/></linearGradient>
+    <linearGradient id="grp" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#533d7b"/><stop offset="1" stop-color="#7656a0"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#193348" flood-opacity=".12"/></filter>
+    <style>
+      text{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:#172b3a}.title{font-size:34px;font-weight:700}.subtitle{font-size:16px;fill:#687b89}.card{fill:#fff;stroke:#d9e3ec;stroke-width:1.4}.head{font-size:23px;font-weight:700;fill:#fff}.subhead{font-size:13px;fill:#dbeaf0}.section{font-size:16px;font-weight:700;fill:#23455b}.field{font-size:14px}.type{font-size:12px;fill:#70818e}.small{font-size:12px;fill:#70818e}.line{stroke:#8396a3;stroke-width:2;fill:none}.dot{fill:#fff;stroke:#8396a3;stroke-width:2}
+    </style>
+  </defs>
+  <rect width="1600" height="1120" fill="url(#bg)"/>
+  <text x="800" y="58" text-anchor="middle" class="title">HR Data Schema</text>
+  <text x="800" y="86" text-anchor="middle" class="subtitle">MongoDB / Mongoose collections, embedded documents, and references</text>
+
+  <!-- Groups collection -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="180" width="350" height="410" rx="18" class="card"/>
+    <path d="M88 180h314a18 18 0 0 1 18 18v58H70v-58a18 18 0 0 1 18-18Z" fill="url(#grp)"/>
+    <text x="96" y="216" class="head">Group</text>
+    <text x="96" y="238" class="subhead">MongoDB collection: groups</text>
+    <text x="96" y="282" class="field">_id <tspan class="type">ObjectId · primary key</tspan></text>
+    <text x="96" y="316" class="field">name <tspan class="type">String · required</tspan></text>
+    <text x="96" y="350" class="field">description <tspan class="type">String · required</tspan></text>
+    <rect x="91" y="371" width="308" height="62" rx="10" fill="#f5f1fa"/>
+    <text x="106" y="397" class="field">memberIds <tspan class="type">[ObjectId]</tspan></text>
+    <text x="106" y="418" class="small">References Employee documents</text>
+    <text x="96" y="468" class="field">deletedAt <tspan class="type">Date | null · soft delete</tspan></text>
+    <text x="96" y="502" class="field">createdAt <tspan class="type">Date · automatic</tspan></text>
+    <text x="96" y="536" class="field">updatedAt <tspan class="type">Date · automatic</tspan></text>
+    <text x="96" y="568" class="small">timestamps enabled</text>
+  </g>
+
+  <!-- relationship -->
+  <path d="M420 402 C492 402 500 360 570 360" class="line"/>
+  <circle cx="420" cy="402" r="5" class="dot"/><circle cx="570" cy="360" r="5" class="dot"/>
+  <rect x="441" y="302" width="120" height="44" rx="10" fill="#fff" stroke="#d9e3ec"/>
+  <text x="501" y="320" text-anchor="middle" class="small">membership via</text>
+  <text x="501" y="337" text-anchor="middle" class="small">memberIds</text>
+  <text x="500" y="385" text-anchor="middle" class="small">many-to-many</text>
+
+  <!-- Employee collection -->
+  <g filter="url(#shadow)">
+    <rect x="570" y="145" width="960" height="720" rx="18" class="card"/>
+    <path d="M588 145h924a18 18 0 0 1 18 18v58H570v-58a18 18 0 0 1 18-18Z" fill="url(#emp)"/>
+    <text x="600" y="181" class="head">Employee</text>
+    <text x="600" y="203" class="subhead">MongoDB collection: employees · strict schema</text>
+
+    <rect x="595" y="238" width="430" height="232" rx="12" fill="#f1f7f8"/>
+    <text x="615" y="269" class="section">Identity and basics</text>
+    <text x="615" y="301" class="field">_id <tspan class="type">ObjectId · primary key</tspan></text>
+    <text x="615" y="329" class="field">rank, name <tspan class="type">String · required</tspan></text>
+    <text x="615" y="357" class="field">milId <tspan class="type">String · required · unique</tspan></text>
+    <text x="615" y="385" class="field">seniorityId <tspan class="type">String · optional</tspan></text>
+    <text x="615" y="413" class="field">nationalId <tspan class="type">String · unique · sparse · 14 digits</tspan></text>
+    <text x="615" y="441" class="field">image <tspan class="type">String · image URL</tspan></text>
+    <text x="615" y="463" class="small">dates: birth, employment, latestPromotion · Date</text>
+
+    <rect x="1050" y="238" width="455" height="232" rx="12" fill="#f6f4fa"/>
+    <text x="1070" y="269" class="section">Personal and qualification data</text>
+    <text x="1070" y="301" class="field">dates <tspan class="type">birth · employment · latestPromotion</tspan></text>
+    <text x="1070" y="329" class="field">height, weight <tspan class="type">Number</tspan> · phones <tspan class="type">[String]</tspan></text>
+    <text x="1070" y="357" class="field">social <tspan class="type">marital status · religion · offspring · address</tspan></text>
+    <text x="1070" y="385" class="field">qualifications <tspan class="type">class · college · grade · specialty</tspan></text>
+    <text x="1070" y="413" class="field">military[], civil[] <tspan class="type">course subdocuments</tspan></text>
+    <text x="1070" y="441" class="field">certifications <tspan class="type">arkan · naserAcademy · MSc · PhD</tspan></text>
+    <text x="1070" y="463" class="small">promotionEvaluation[] · languageEvaluation[]</text>
+
+    <rect x="595" y="493" width="910" height="142" rx="12" fill="#f6f8fa"/>
+    <text x="615" y="525" class="section">Embedded records and history</text>
+    <text x="615" y="558" class="field">reports[] <tspan class="type">performance reports</tspan></text>
+    <text x="1060" y="558" class="field">travel[] <tspan class="type">travel assignments</tspan></text>
+    <text x="615" y="590" class="field">previousPositions[] <tspan class="type">position history</tspan></text>
+    <text x="1060" y="590" class="field">penalties[] <tspan class="type">penalty records</tspan></text>
+    <text x="615" y="620" class="field">health <tspan class="type">medical status</tspan> · notes[] <tspan class="type">String</tspan></text>
+
+    <rect x="595" y="658" width="910" height="178" rx="12" fill="#fffaf0" stroke="#f0e4c8"/>
+    <text x="615" y="691" class="section">System fields, indexes, and constraints</text>
+    <text x="615" y="724" class="field">deletedAt <tspan class="type">Date | null · indexed · soft delete</tspan></text>
+    <text x="615" y="752" class="field">createdAt, updatedAt <tspan class="type">Date · automatic timestamps</tspan></text>
+    <text x="615" y="780" class="field">Indexes <tspan class="type">{ deletedAt, milId } · milId unique · nationalId unique sparse</tspan></text>
+    <text x="615" y="811" class="small">Enums validate rank, governorate, college, marital status, religion, and qualification grade.</text>
+  </g>
+
+  <rect x="70" y="640" width="350" height="150" rx="16" fill="#fff" stroke="#d9e3ec" filter="url(#shadow)"/>
+  <text x="96" y="675" class="section">Relationship notes</text>
+  <text x="96" y="709" class="field">• Group stores employee IDs in memberIds.</text>
+  <text x="96" y="739" class="field">• Employee has no reverse group reference.</text>
+  <text x="96" y="769" class="field">• Deleted records are hidden from active views.</text>
+
+  <text x="800" y="930" text-anchor="middle" class="subtitle">Source: backend/src/models/employee.js and backend/src/models/group.js</text>
+  <text x="800" y="960" text-anchor="middle" class="small">Nested arrays and objects are embedded in each Employee document.</text>
+</svg>

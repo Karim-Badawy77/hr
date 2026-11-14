@@ -177,6 +177,10 @@ function add(group, seed) {
 function remove(group, index) {
     getList(group).splice(index, 1);
 }
+function removePhone(index) {
+    form.value.phones.splice(index, 1);
+    if (!form.value.phones.length) form.value.phones.push("");
+}
 function addCourse(group) {
     add(`qualifications.${group}`, { name: "", achievedAt: "", grade: "" });
 }
@@ -189,8 +193,19 @@ function fileChanged(event) {
 function cleanDate(value) {
     return value || null;
 }
+function goToSection(event, sectionId) {
+    event.preventDefault();
+    document.getElementById(sectionId)?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        block: "start",
+    });
+}
 function submit() {
-    const data = structuredClone(form.value);
+    // Vue may expose nested form values through proxies. Copy the plain form
+    // data through JSON before normalizing it for the API request.
+    const data = JSON.parse(JSON.stringify(form.value));
     data.dates = Object.fromEntries(
         Object.entries(data.dates).map(([key, value]) => [
             key,
@@ -239,15 +254,35 @@ function submit() {
     <div class="form-layout">
         <nav class="form-rail" aria-label="أقسام نموذج الموظف">
             <p>أقسام النموذج</p>
-            <a href="#basics"><i>١</i>البيانات الأساسية</a>
-            <a href="#social"><i>٢</i>الحالة الاجتماعية</a>
-            <a href="#qualifications"><i>٣</i>المؤهلات والدورات</a>
-            <a href="#reports"><i>٤</i>التقارير</a>
-            <a href="#career"><i>٥</i>السجل الوظيفي</a>
-            <a href="#positions"><i>٦</i>الوظائف السابقة </a>
-            <a href="#missions"><i>٧</i>المأموريات </a>
-            <a href="#penalties"><i>٨</i>الجزاءات </a>
-            <a href="#additional"><i>٩</i>بيانات إضافية</a>
+            <a href="#basics" @click="goToSection($event, 'basics')"
+                ><i>١</i>البيانات الأساسية</a
+            >
+            <a href="#social" @click="goToSection($event, 'social')"
+                ><i>٢</i>الحالة الاجتماعية</a
+            >
+            <a
+                href="#qualifications"
+                @click="goToSection($event, 'qualifications')"
+                ><i>٣</i>المؤهلات والدورات</a
+            >
+            <a href="#reports" @click="goToSection($event, 'reports')"
+                ><i>٤</i>التقارير</a
+            >
+            <a href="#career" @click="goToSection($event, 'career')"
+                ><i>٥</i>السجل الوظيفي</a
+            >
+            <a href="#positions" @click="goToSection($event, 'positions')"
+                ><i>٦</i>الوظائف السابقة
+            </a>
+            <a href="#missions" @click="goToSection($event, 'missions')"
+                ><i>٧</i>المأموريات
+            </a>
+            <a href="#penalties" @click="goToSection($event, 'penalties')"
+                ><i>٨</i>الجزاءات
+            </a>
+            <a href="#additional" @click="goToSection($event, 'additional')"
+                ><i>٩</i>بيانات إضافية</a
+            >
 
             <div class="rail-hint">
                 <b>ملاحظة</b
@@ -260,6 +295,7 @@ function submit() {
 
         <form class="employee-form" @submit.prevent="submit">
             <div v-if="error" class="alert error">{{ error }}</div>
+
             <section id="basics" class="form-section">
                 <div class="section-head">
                     <span class="section-number">٠١</span>
@@ -317,7 +353,7 @@ function submit() {
                                 v-model.trim="form.milId"
                                 required
                                 placeholder="مثال: 180152"
-                                dir="ltr"
+                                dir="rtl"
                         /></label>
                         <label class="field"
                             ><span>رقم الأقدمية</span
@@ -331,33 +367,50 @@ function submit() {
                                 v-model.trim="form.nationalId"
                                 placeholder="١٤ رقمًا"
                                 inputmode="numeric"
-                                minlength="14"
                                 maxlength="14"
-                                pattern="[0-9]{14}"
-                                title="يجب أن يتكون الرقم القومي من 14 رقمًا"
-                                dir="ltr"
+                                dir="rtl"
                         /></label>
-                        <label class="field"
-                            ><span>رقم الهاتف</span
-                            ><input
-                                v-model="form.phones[0]"
-                                placeholder="01xxxxxxxxx"
-                                dir="ltr"
-                        /></label>
-                        <label class="field"
-                            ><span>هاتف إضافي</span
-                            ><input
-                                v-model="form.phones[1]"
-                                placeholder="رقم إضافي"
-                                dir="ltr"
-                        /></label>
-                        <label class="field"
-                            ><span>هاتف أرضي</span
-                            ><input
-                                v-model="form.phones[2]"
-                                placeholder="رقم أرضي"
-                                dir="ltr"
-                        /></label>
+                        <div class="phone-list">
+                            <div class="repeat-title">
+                                <span>أرقام الهاتف</span>
+                                <button
+                                    class="phone-add-button"
+                                    type="button"
+                                    @click="form.phones.push('')"
+                                >
+                                    <span aria-hidden="true">＋</span> إضافة رقم
+                                </button>
+                            </div>
+                            <div
+                                v-for="(phone, index) in form.phones"
+                                :key="index"
+                                class="phone-row"
+                            >
+                                <label class="field">
+                                    <span
+                                        >رقم الهاتف <b>{{ index + 1 }}</b></span
+                                    >
+                                    <input
+                                        v-model.trim="form.phones[index]"
+                                        :placeholder="
+                                            index === 0
+                                                ? '01xxxxxxxxx'
+                                                : 'أدخل رقم الهاتف'
+                                        "
+                                        dir="ltr"
+                                        type="tel"
+                                    />
+                                </label>
+                                <button
+                                    class="phone-remove-button"
+                                    type="button"
+                                    :aria-label="`حذف رقم الهاتف ${index + 1}`"
+                                    @click="removePhone(index)"
+                                >
+                                    <span aria-hidden="true">×</span>
+                                </button>
+                            </div>
+                        </div>
                         <label class="field"
                             ><span>تاريخ الميلاد</span
                             ><input v-model="form.dates.birth" type="date"
@@ -471,7 +524,7 @@ function submit() {
                         ><input
                             v-model="form.qualifications.class"
                             type="number"
-                            min="0"
+                            min="1"
                             step="1"
                     /></label>
                     <label class="field"
@@ -637,11 +690,29 @@ function submit() {
                         </label>
                         <label class="report-field">
                             <span>تقدير المباشر</span>
-                            <input v-model="item.direct" />
+                            <select v-model="item.direct">
+                                <option value="">اختر التقدير</option>
+                                <option
+                                    v-for="grade in qualificationGrades"
+                                    :key="grade"
+                                    :value="grade"
+                                >
+                                    {{ grade }}
+                                </option>
+                            </select>
                         </label>
                         <label class="report-field">
                             <span>تقدير المصدق</span>
-                            <input v-model="item.approved" />
+                            <select v-model="item.approved">
+                                <option value="">اختر التقدير</option>
+                                <option
+                                    v-for="grade in qualificationGrades"
+                                    :key="grade"
+                                    :value="grade"
+                                >
+                                    {{ grade }}
+                                </option>
+                            </select>
                         </label>
                         <label class="report-field">
                             <span>الدرجة</span>
@@ -694,16 +765,23 @@ function submit() {
                         :key="i"
                         class="repeat-row"
                     >
-                        <input
-                            v-model="item.name"
-                            placeholder="الاختبار / الرتبة"
-                        /><input v-model="item.date" type="date" /><select
-                            v-model="item.grade"
-                        >
+                        <select v-model="item.name">
+                            <option value="">اختر الرتبة</option>
+                            <option
+                                v-for="rank in ranks"
+                                :key="rank.label"
+                                :value="rank.label"
+                            >
+                                {{ rank.label }}
+                            </option>
+                        </select>
+                        <input v-model="item.date" type="date" />
+                        <select v-model="item.grade">
                             <option value="">التقدير</option>
                             <option>مضي</option>
-                            <option>قصر</option></select
-                        ><button
+                            <option>قصر</option>
+                        </select>
+                        <button
                             type="button"
                             class="remove-button"
                             @click="
@@ -782,16 +860,20 @@ function submit() {
                     <div
                         v-for="(item, i) in form.previousPositions"
                         :key="i"
-                        class="repeat-row"
+                        class="repeat-row position-row"
                     >
                         <input
                             v-model="item.position"
                             placeholder="المسمى الوظيفي"
-                        /><input
-                            v-model="item.startAt"
-                            type="date"
-                        /><span></span
-                        ><button
+                        />
+                        <label class="position-date">
+                            <span>حتى</span>
+                            <input
+                                v-model="item.startAt"
+                                type="date"
+                            />
+                        </label>
+                        <button
                             type="button"
                             class="remove-button"
                             @click="remove('previousPositions', i)"
@@ -996,7 +1078,8 @@ function submit() {
     font-weight: 600;
 }
 
-.report-field input {
+.report-field input,
+.report-field select {
     width: 100%;
 }
 
@@ -1011,6 +1094,32 @@ function submit() {
 
 .mission-field input {
     width: 100%;
+}
+
+.mission-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 40px;
+}
+
+.position-row {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 40px;
+}
+
+.position-date {
+    display: flex;
+    flex-direction: row;
+    direction: rtl;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.position-date input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
 }
 
 @media (max-width: 760px) {
@@ -1029,7 +1138,11 @@ function submit() {
 
     .mission-row .remove-button {
         justify-self: start;
-        width: 32px;
+        width: 40px;
+    }
+
+    .position-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
     }
 }
 </style>

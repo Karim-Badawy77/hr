@@ -13,5 +13,6 @@ try {
     createApp().listen(port, () => console.log(`HR server running on port ${port}`));
 } catch (error) {
     console.error("Database connection error:", error.message);
+    await mongoose.disconnect();
     process.exitCode = 1;
 }

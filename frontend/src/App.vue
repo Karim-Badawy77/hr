@@ -28,14 +28,35 @@ onMounted(() => {
 <template>
     <div class="app-shell" :class="{ 'sidebar-hidden': !sidebarVisible }">
         <aside class="sidebar">
-            <div class="brand">
+            <RouterLink to="/" class="brand" aria-label="الصفحة الرئيسية">
                 <div class="brand-mark"><span>HR</span></div>
                 <div>
                     <strong>سِجل</strong><small>إدارة الموارد البشرية</small>
                 </div>
-            </div>
+            </RouterLink>
             <div class="side-caption">إدارة السجلات</div>
             <nav>
+                <RouterLink
+                    to="/employees"
+                    class="nav-item"
+                    exact-active-class="nav-item-active"
+                    >دليل الموظفين</RouterLink
+                >
+                <RouterLink
+                    to="/employees/activity"
+                    class="nav-item"
+                    active-class="nav-item-active"
+                    >نشاط الموظفين</RouterLink
+                >
+                <RouterLink
+                    to="/groups"
+                    class="nav-item"
+                    active-class="nav-item-active"
+                    :class="{
+                        'nav-item-active': $route.path.startsWith('/groups/'),
+                    }"
+                    >المجموعات</RouterLink
+                >
                 <RouterLink
                     to="/employees/new"
                     class="nav-item"
@@ -110,7 +131,7 @@ onMounted(() => {
                             />
                         </svg>
                     </button>
-                    <span class="avatar">HR</span>
+                    <RouterLink to="/" class="avatar" aria-label="الصفحة الرئيسية">HR</RouterLink>
                 </div>
             </header>
             <div class="page-content">
@@ -124,8 +145,8 @@ onMounted(() => {
                             rel="noopener noreferrer"
                             aria-label="تواصل عبر واتساب مع K.Badawy"
                             >K.Badawy</a
-                        ></span
-                    >
+                        >
+                    </span>
                 </footer>
             </div>
         </main>
