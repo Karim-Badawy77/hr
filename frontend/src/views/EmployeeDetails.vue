@@ -14,6 +14,9 @@ const showConfirm = ref(false);
 const apiRoot = (
     import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/hr"
 ).replace(/\/hr\/?$/, "");
+function imageUrl(image) {
+    return /^https?:\/\//i.test(image) ? image : `${apiRoot}${image}`;
+}
 const dateFormat = new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" });
 function formatDate(value) {
     if (!value) return "—";
@@ -81,7 +84,7 @@ onMounted(load);
                 <img
                     v-if="employee.image"
                     class="profile-photo"
-                    :src="`${apiRoot}${employee.image}`"
+                    :src="imageUrl(employee.image)"
                     alt="صورة الموظف"
                 />
                 <div v-else class="profile-photo profile-placeholder">صورة</div>
