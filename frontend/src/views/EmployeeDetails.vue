@@ -3,7 +3,7 @@ import { onMounted, ref } from "vue";
 import { useRoute, useRouter, RouterLink } from "vue-router";
 import { deleteEmployee, getEmployee } from "../api/employees.js";
 
-import ReportExport from '../components/ReportExport.vue';
+import ReportExport from "../components/ReportExport.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -99,7 +99,11 @@ onMounted(load);
                 </div>
 
                 <div class="profile-actions">
-                    <ReportExport scope="employees" :id="employee._id" :heading="employee.name" />
+                    <ReportExport
+                        scope="employees"
+                        :id="employee._id"
+                        :heading="employee.name"
+                    />
                     <RouterLink
                         class="button secondary"
                         :to="`/employees/${employee._id}/edit`"
@@ -291,7 +295,7 @@ onMounted(load);
                 <h3><span>٠٤</span>تقارير الكفاءة</h3>
                 <div
                     v-for="(list, label) in {
-                        'تقارير الأداء': employee.reports,
+                        'تقارير الكفاءة': employee.reports,
                     }"
                     :key="label"
                     class="details-table"

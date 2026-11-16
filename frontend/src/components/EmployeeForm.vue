@@ -650,7 +650,7 @@ function submit() {
                 </div>
                 <div class="repeat-block">
                     <div class="repeat-title">
-                        <b>تقارير الأداء</b>
+                        <b>تقارير الكفاءة</b>
                         <button
                             type="button"
                             class="text-button"
@@ -868,10 +868,7 @@ function submit() {
                         />
                         <label class="position-date">
                             <span>حتى</span>
-                            <input
-                                v-model="item.startAt"
-                                type="date"
-                            />
+                            <input v-model="item.startAt" type="date" />
                         </label>
                         <button
                             type="button"
