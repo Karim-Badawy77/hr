@@ -3,6 +3,8 @@ import { onMounted, ref } from "vue";
 import { useRoute, useRouter, RouterLink } from "vue-router";
 import { deleteEmployee, getEmployee } from "../api/employees.js";
 
+import ReportExport from '../components/ReportExport.vue';
+
 const route = useRoute();
 const router = useRouter();
 const employee = ref(null);
@@ -11,12 +13,6 @@ const error = ref("");
 const deleting = ref(false);
 const deleted = ref(false);
 const showConfirm = ref(false);
-const apiRoot = (
-    import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/hr"
-).replace(/\/hr\/?$/, "");
-function imageUrl(image) {
-    return /^https?:\/\//i.test(image) ? image : `${apiRoot}${image}`;
-}
 const dateFormat = new Intl.DateTimeFormat("ar-EG", { dateStyle: "long" });
 function formatDate(value) {
     if (!value) return "—";
@@ -84,7 +80,7 @@ onMounted(load);
                 <img
                     v-if="employee.image"
                     class="profile-photo"
-                    :src="imageUrl(employee.image)"
+                    :src="employee.image"
                     alt="صورة الموظف"
                 />
                 <div v-else class="profile-photo profile-placeholder">صورة</div>
@@ -103,6 +99,7 @@ onMounted(load);
                 </div>
 
                 <div class="profile-actions">
+                    <ReportExport scope="employees" :id="employee._id" :heading="employee.name" />
                     <RouterLink
                         class="button secondary"
                         :to="`/employees/${employee._id}/edit`"

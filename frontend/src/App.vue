@@ -1,5 +1,23 @@
 <script setup>
 import { onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
+import { logout } from "./api/auth.js";
+
+const router = useRouter();
+const leaving = ref(false);
+const logoutError = ref("");
+async function signOut() {
+    leaving.value = true;
+    logoutError.value = "";
+    try {
+        await logout();
+        await router.replace("/login");
+    } catch {
+        logoutError.value = "تعذر تسجيل الخروج. حاول مرة أخرى.";
+    } finally {
+        leaving.value = false;
+    }
+}
 
 const millBaseName = import.meta.env.VITE_MILL_BASE_NAME || "الوحدة";
 const hrName = import.meta.env.VITE_HR_NAME || "الموارد البشرية";
@@ -26,7 +44,8 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="app-shell" :class="{ 'sidebar-hidden': !sidebarVisible }">
+    <RouterView v-if="$route.path === '/login'" />
+    <div v-else-if="$route.matched.length" class="app-shell" :class="{ 'sidebar-hidden': !sidebarVisible }">
         <aside class="sidebar">
             <RouterLink to="/" class="brand" aria-label="الصفحة الرئيسية">
                 <div class="brand-mark"><span>HR</span></div>
@@ -131,9 +150,10 @@ onMounted(() => {
                             />
                         </svg>
                     </button>
-                    <RouterLink to="/" class="avatar" aria-label="الصفحة الرئيسية">HR</RouterLink>
+                    <button class="button secondary sign-out" type="button" :disabled="leaving" @click="signOut">تسجيل الخروج</button>
                 </div>
             </header>
+            <p v-if="logoutError" class="alert error" role="alert">{{ logoutError }}</p>
             <div class="page-content">
                 <RouterView />
                 <footer class="site-footer">

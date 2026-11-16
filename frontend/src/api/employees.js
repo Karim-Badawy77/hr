@@ -1,13 +1,18 @@
-const baseUrl = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:3000/hr" : "/hr");
+const baseUrl = '/hr';
 
 export async function request(path, options = {}) {
-    const response = await fetch(`${baseUrl}${path}`, options);
-    const result =
-        response.status === 204
-            ? null
-            : await response.json().catch(() => null);
-    if (!response.ok)
-        throw new Error(result?.error || "تعذر إتمام الطلب، حاول مرة أخرى");
+    const { download, ...fetchOptions } = options;
+    const response = await fetch(baseUrl + path, fetchOptions);
+    if (response.ok && download) return response.blob();
+    const result = response.status === 204 ? null : await response.json().catch(() => null);
+    if (!response.ok) {
+        if (response.status === 401 && !path.startsWith('/auth/')) {
+            window.dispatchEvent(new Event('hr-session-ended'));
+        }
+        const error = new Error(result?.error || 'تعذر إتمام الطلب، حاول مرة أخرى');
+        error.status = response.status;
+        throw error;
+    }
     return result;
 }
 

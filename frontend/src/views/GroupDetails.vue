@@ -3,6 +3,7 @@ import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { deleteGroup, editGroup, getGroup, removeMember } from '../api/directory.js';
 import GroupFields from '../components/GroupFields.vue';
+import ReportExport from '../components/ReportExport.vue';
 import EmployeeRoster from '../components/EmployeeRoster.vue';
 
 const route = useRoute();
@@ -78,6 +79,7 @@ watch(() => route.params.id, id => {
       <p class="stage-description">{{ group.description }}</p>
       <div class="stage-actions">
         <RouterLink class="button primary" :to="{ path: '/employees', query: { group: group._id } }">＋ إضافة موظفين</RouterLink>
+        <ReportExport scope="groups" :id="group._id" :heading="group.name" />
         <button class="button" :disabled="busy" :aria-expanded="editing" @click="editing = !editing">تعديل المجموعة</button>
         <button class="button" :disabled="busy" :aria-expanded="confirming" @click="confirming = !confirming">حذف المجموعة</button>
       </div>

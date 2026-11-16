@@ -1,3 +1,4 @@
+import { exportReport, reportFields } from '../controllers/reports.js';
 import { Router } from 'express';
 import multer from 'multer';
 import { memoryStorage } from 'multer';
@@ -18,6 +19,8 @@ const upload = multer({
 });
 
 const router = Router();
+router.get('/reports/fields', reportFields);
+router.post('/reports/:scope/:id', asyncRoute(exportReport));
 router.get('/directory', asyncRoute(listDirectory));
 router.get('/directory/filters', asyncRoute(directoryChoices));
 router.get('/directory/activity', asyncRoute(listActivity));

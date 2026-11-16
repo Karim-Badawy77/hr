@@ -10,7 +10,9 @@
     "migrate:employee-indexes": "node --env-file-if-exists=.env backend/migrations/migrate-employee-indexes.js",
     "build": "vite build --config frontend/vite.config.js",
     "render-build": "npm install && npm run build",
-    "test": "node --test backend/test/*.test.js"
+    "test": "node --test backend/test/*.test.js",
+    "user:create": "node backend/scripts/create-user.js",
+    "user:password": "node backend/scripts/change-password.js"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",
