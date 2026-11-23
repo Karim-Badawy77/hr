@@ -1,6 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { activityFilter, directoryFilter } from '../src/controllers/directory.js';
+import { Employee } from '../src/models/employee.js';
+
+test('military qualification defaults to فصائل and rejects unsupported values', () => {
+  assert.equal(new Employee().qualifications.highest_mil_qualification, 'فصائل');
+  const employee = new Employee({ qualifications: { highest_mil_qualification: 'unknown' } });
+  assert.ok(employee.validateSync().errors['qualifications.highest_mil_qualification']);
+});
+
+test('military qualification filter includes legacy records only with the default selected', () => {
+  const path = 'qualifications.highest_mil_qualification';
+  assert.deepEqual(directoryFilter({ highest_mil_qualification: ['فصائل', 'كتائب'] })[path], {
+    $in: ['فصائل', 'كتائب', null],
+  });
+  assert.deepEqual(directoryFilter({ highest_mil_qualification: 'الوية' })[path], { $in: ['الوية'] });
+  assert.throws(() => directoryFilter({ highest_mil_qualification: 'unknown' }), { status: 400 });
+});
 
 test('directory combines qualification filters and normalizes ID digits', () => {
   const filter = directoryFilter({ q: '١٢', rank: ['لواء', 'عميد'], arkan: 'false', phd: 'true' });

@@ -42,6 +42,7 @@ const qualificationGrades = ["ممتاز", "جيد جدًا", "جيد", "مقب�
 const props = defineProps({
     employee: { type: Object, default: () => ({}) },
     ranks: { type: Array, default: () => [] },
+    militaryQualifications: { type: Array, required: true },
     saving: Boolean,
     error: { type: String, default: "" },
     isEdit: Boolean,
@@ -71,6 +72,7 @@ function blank() {
             governorate: "",
         },
         qualifications: {
+            highest_mil_qualification: props.militaryQualifications[0],
             class: "",
             college: "",
             grade: "",
@@ -206,6 +208,8 @@ function submit() {
     // Vue may expose nested form values through proxies. Copy the plain form
     // data through JSON before normalizing it for the API request.
     const data = JSON.parse(JSON.stringify(form.value));
+    delete data.travelUnlock;
+    delete data.travelBlock;
     data.dates = Object.fromEntries(
         Object.entries(data.dates).map(([key, value]) => [
             key,
@@ -527,6 +531,14 @@ function submit() {
                             min="1"
                             step="1"
                     /></label>
+                    <label class="field">
+                        <span>اعلي تأهيل عسكري</span>
+                        <select v-model="form.qualifications.highest_mil_qualification" name="highest_mil_qualification" required>
+                            <option v-for="label in militaryQualifications" :key="label" :value="label">
+                                {{ label }}
+                            </option>
+                        </select>
+                    </label>
                     <label class="field"
                         ><span>الكلية</span
                         ><select v-model="form.qualifications.college">

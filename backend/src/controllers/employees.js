@@ -1,16 +1,33 @@
 import mongoose from 'mongoose';
 import { Employee } from '../models/employee.js';
 import { publicImageUrl, removeImage, storeImage } from '../services/image-storage.js';
+import { travelDay, travelUnlock, validateTravelAssignments } from '../services/travel-policy.js';
 
 const notFound = () => Object.assign(new Error('لم يتم العثور على الموظف'), { status: 404 });
+
+function employeeWithTravelStatus(employee) {
+  const result = employee.toJSON();
+  const today = travelDay();
+  const tomorrow = new Date(today);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  const travel = employee.travel ?? [];
+  result.travelUnlock = employee.travelUnlock ?? travelUnlock(travel);
+  result.travelBlock = Boolean(result.travelUnlock > today ||
+    travel.some(trip => !trip.to && trip.from && trip.from < tomorrow));
+  return result;
+}
 
 function ensureId(id) {
   if (!mongoose.isValidObjectId(id)) throw Object.assign(new Error('معرّف الموظف غير صحيح'), { status: 400 });
 }
 
 export async function createEmployee(req, res) {
-  const employee = await Employee.create(req.body);
-  res.status(201).json(employee);
+  const employee = new Employee(req.body);
+  await employee.validate();
+  validateTravelAssignments(employee.travel ?? []);
+  employee.travelUnlock = travelUnlock(employee.travel ?? []);
+  await employee.save();
+  res.status(201).json(employeeWithTravelStatus(employee));
 }
 
 export async function getEmployee(req, res) {
@@ -18,13 +35,14 @@ export async function getEmployee(req, res) {
   const employee = await Employee.findOne({ _id: req.params.id, deletedAt: null });
   if (!employee) throw notFound();
   if (employee.image) employee.image = publicImageUrl(employee.image);
-  res.json(employee);
+  res.json(employeeWithTravelStatus(employee));
 }
 
 export async function updateEmployee(req, res) {
   ensureId(req.params.id);
   const employee = await Employee.findOne({ _id: req.params.id, deletedAt: null });
   if (!employee) throw notFound();
+  const previousTravel = [...(employee.travel ?? [])];
   const editableFields = [
     'image', 'rank', 'name', 'milId', 'seniorityId', 'nationalId', 'dates',
     'height', 'weight', 'phones', 'social', 'qualifications', 'reports',
@@ -34,9 +52,14 @@ export async function updateEmployee(req, res) {
     if (Object.hasOwn(req.body, field)) employee.set(field, req.body[field]);
   }
   employee.set('social.address', undefined);
+  if (Object.hasOwn(req.body, 'travel')) {
+    await employee.validate();
+    validateTravelAssignments(employee.travel ?? [], previousTravel);
+    employee.travelUnlock = travelUnlock(employee.travel ?? []);
+  }
   await employee.save();
   if (employee.image) employee.image = publicImageUrl(employee.image);
-  res.json(employee);
+  res.json(employeeWithTravelStatus(employee));
 }
 
 export async function deleteEmployee(req, res) {

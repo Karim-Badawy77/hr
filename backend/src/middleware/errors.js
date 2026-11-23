@@ -9,6 +9,9 @@ export function errorHandler(error, req, res, next) {
   if (error.name === 'ValidationError' || error.name === 'StrictModeError') {
     status = 400;
     message = error.message;
+  } else if (error.name === 'VersionError') {
+    status = 409;
+    message = 'تم تعديل سجل الموظف. يرجى إعادة تحميله والمحاولة مرة أخرى';
   } else if (error.code === 11000) {
     status = 409;
     message = 'القيمة مسجلة بالفعل';

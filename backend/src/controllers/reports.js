@@ -25,6 +25,7 @@ const fields = {
     "qualifications.college": "الكلية",
     "qualifications.grade": "التقدير",
     "qualifications.specialty": "التخصص",
+    "qualifications.highest_mil_qualification": "اعلي تأهيل عسكري",
     "qualifications.arkan": "أركان حرب",
     "qualifications.naserAcademy": "أكاديمية ناصر",
     "qualifications.msc": "الماجستير",

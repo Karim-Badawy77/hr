@@ -8,8 +8,11 @@ import RosterPagination from '../components/RosterPagination.vue';
 
 const route = useRoute();
 const router = useRouter();
-const filters = { rank: 'الرتبة', governorate: 'المحافظة', college: 'الكلية', class: 'الدفعة', specialty: 'التخصص' };
-const flags = { arkan: 'أركان حرب', naserAcademy: 'أكاديمية ناصر', msc: 'ماجستير', phd: 'دكتوراه' };
+const filters = {
+  rank: 'الرتبة', governorate: 'المحافظة', college: 'الكلية', class: 'الدفعة', specialty: 'التخصص',
+  highest_mil_qualification: 'اعلي تأهيل عسكري',
+};
+const flags = { arkan: 'أركان حرب', naserAcademy: 'أكاديمية ناصر', msc: 'ماجستير', phd: 'دكتوراه', travelBlock: 'حظر سفر' };
 const sorts = { milId: 'الرقم العسكري', rank: 'الرتبة', name: 'الاسم', seniorityId: 'رقم الأقدمية', promotion: 'آخر ترقية' };
 const search = ref('');
 const choices = ref({});
@@ -28,6 +31,7 @@ const assignmentError = ref('');
 const assignmentMessage = ref('');
 const hasSearched = ref(false);
 const pendingSearch = ref(false);
+const searchConfirmation = ref(null);
 const choicesLoaded = ref(false);
 const targetGroup = computed(() => typeof route.query.group === 'string' ? route.query.group : '');
 const filterKeys = ['q', ...Object.keys(filters), ...Object.keys(flags)];
@@ -49,6 +53,20 @@ function update(key, value, clearSelection = false, requiresSearch = true) {
 }
 
 function submitSearch() {
+  const hasFilters = filterKeys.some(key => key !== 'q' && list(key).some(value => value.trim()));
+  if (!search.value.trim() && !hasFilters) {
+    searchConfirmation.value.showModal();
+    return;
+  }
+  runSearch();
+}
+
+function confirmSearch() {
+  searchConfirmation.value.close();
+  runSearch();
+}
+
+function runSearch() {
   hasSearched.value = true;
   pendingSearch.value = false;
   selected.value = [];
@@ -161,6 +179,13 @@ watch(() => route.query, (query, previous) => {
       <label class="stage-search">بحث<input v-model="search" type="search" placeholder="الاسم، الرقم العسكري، أو رقم الأقدمية" /></label>
       <button class="button primary">بحث</button>
     </form>
+    <dialog ref="searchConfirmation" class="report-dialog" role="alertdialog" aria-labelledby="unfiltered-search-warning">
+      <p id="unfiltered-search-warning">لم يحدد تصفية للموظفين و لم يتم ادخال نص للبحث عنه! مصر علي البحث؟</p>
+      <div class="stage-actions">
+        <button type="button" class="button" autofocus @click="searchConfirmation.close()">إلغاء</button>
+        <button type="button" class="button primary" @click="confirmSearch">متابعة</button>
+      </div>
+    </dialog>
     <details class="stage-panel">
       <summary @click="loadChoices">تصفية الموظفين</summary>
       <div class="stage-filters">
@@ -173,7 +198,9 @@ watch(() => route.query, (query, previous) => {
         </details>
         <label v-for="(label, key) in flags" :key="key">{{ label }}
           <select :value="list(key)[0] || ''" @change="update(key, $event.target.value, true)">
-            <option value="">الكل</option><option value="true">نعم</option><option value="false">لا</option>
+            <option value="">الكل</option>
+            <option value="true">{{ key === 'travelBlock' ? 'محظور' : 'نعم' }}</option>
+            <option value="false">{{ key === 'travelBlock' ? 'غير محظور' : 'لا' }}</option>
           </select>
         </label>
       </div>

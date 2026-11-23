@@ -11,6 +11,16 @@ export const RANKS = [
     { label: "ملازم", weight: 10 },
 ];
 
+export const MILITARY_QUALIFICATIONS = [
+    { label: "فصائل", weight: 10 },
+    { label: "سرايا", weight: 20 },
+    { label: "كتائب", weight: 30 },
+    { label: "الوية", weight: 40 },
+];
+
+export const DEFAULT_MILITARY_QUALIFICATION = MILITARY_QUALIFICATIONS[0].label;
+export const MILITARY_QUALIFICATION_LABELS = MILITARY_QUALIFICATIONS.map(({ label }) => label);
+
 export const GOVERNORATES = [
   'القاهرة',
   'الإسكندرية',
@@ -102,6 +112,12 @@ const employeeSchema = new mongoose.Schema(
             address: { type: String, select: false },
         },
         qualifications: {
+            highest_mil_qualification: {
+                type: String,
+                enum: MILITARY_QUALIFICATION_LABELS,
+                default: DEFAULT_MILITARY_QUALIFICATION,
+                required: true,
+            },
             class: { type: Number, min: 0 },
             college: { type: String, enum: [...COLLEGES, ''] },
             grade: { type: String, enum: [...QUALIFICATION_GRADES, ''] },
@@ -130,16 +146,18 @@ const employeeSchema = new mongoose.Schema(
             },
         ],
         travel: [{ country: String, cause: String, from: Date, to: Date }],
+        travelUnlock: Date,
         previousPositions: [{ position: String, startAt: Date }],
         penalties: [{ penalty: String, date: Date }],
         health: { description: String, status: String },
         notes: { type: [String], default: [] },
         deletedAt: { type: Date, default: null, index: true },
     },
-    { timestamps: true, strict: "throw" },
+    { timestamps: true, strict: "throw", optimisticConcurrency: true },
 );
 
 employeeSchema.index({ deletedAt: 1, milId: 1 });
+employeeSchema.index({ deletedAt: 1, travelUnlock: 1 });
 
 export const Employee =
     mongoose.models.Employee || mongoose.model("Employee", employeeSchema);

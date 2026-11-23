@@ -17,6 +17,7 @@ export async function request(path, options = {}) {
 }
 
 export const getRanks = () => request("/ranks");
+export const getMilitaryQualifications = () => request("/military-qualifications");
 
 export const getEmployee = (id) =>
     request(`/employees/${encodeURIComponent(id)}`);

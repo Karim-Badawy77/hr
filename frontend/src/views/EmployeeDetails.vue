@@ -225,6 +225,10 @@ onMounted(load);
                 <h3><span>٠٣</span>المؤهلات والدورات</h3>
                 <div class="detail-grid">
                     <div>
+                        <small>اعلي تأهيل عسكري</small>
+                        <b>{{ display(employee.qualifications?.highest_mil_qualification) }}</b>
+                    </div>
+                    <div>
                         <small>الدفعة</small
                         ><b>{{ display(employee.qualifications?.class) }}</b>
                     </div>
@@ -368,6 +372,10 @@ onMounted(load);
 
             <div id="missions" class="details-section">
                 <h3><span>٠٧</span>المأموريات والبعثات والانتدابات</h3>
+                <p v-if="employee.travelBlock">
+                    حظر سفر
+                    <span v-if="employee.travelUnlock"> · تاريخ رفع الحظر بعد آخر وصول مسجل: {{ formatDate(employee.travelUnlock) }}</span>
+                </p>
                 <div class="details-table">
                     <h4>بعثات ومأموريات</h4>
                     <p v-if="!employee.travel?.length" class="muted">

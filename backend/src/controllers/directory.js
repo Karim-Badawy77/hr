@@ -1,4 +1,5 @@
-import { Employee, RANKS, GOVERNORATES, COLLEGES } from '../models/employee.js';
+import { Employee, RANKS, GOVERNORATES, COLLEGES, DEFAULT_MILITARY_QUALIFICATION, MILITARY_QUALIFICATION_LABELS } from '../models/employee.js';
+import { travelDay, travelUnlock } from '../services/travel-policy.js';
 
 const fields = {
   rank: 'rank', governorate: 'social.governorate', college: 'qualifications.college',
@@ -49,6 +50,30 @@ export function directoryFilter(query) {
     if (!value) continue;
     if (!['true', 'false'].includes(value)) throw badQuery();
     filter['qualifications.' + key] = value === 'true' ? true : { $ne: true };
+  }
+  const militaryQualifications = values(query.highest_mil_qualification);
+  if (militaryQualifications.length) {
+    if (militaryQualifications.some(value => !MILITARY_QUALIFICATION_LABELS.includes(value))) throw badQuery();
+    if (militaryQualifications.includes(DEFAULT_MILITARY_QUALIFICATION)) militaryQualifications.push(null);
+    filter['qualifications.highest_mil_qualification'] = { $in: militaryQualifications };
+  }
+  const travelBlock = string(query.travelBlock);
+  if (travelBlock) {
+    if (!['true', 'false'].includes(travelBlock)) throw badQuery();
+    const today = travelDay();
+    const tomorrow = new Date(today);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    // For records awaiting backfill, find the first arrival day whose anniversary is after today.
+    const cutoff = new Date(today);
+    cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 1);
+    if (today.getUTCMonth() === 1 && today.getUTCDate() === 29) cutoff.setUTCDate(0);
+    while (travelUnlock([{ to: cutoff }]) <= today) cutoff.setUTCDate(cutoff.getUTCDate() + 1);
+    const blocked = [
+      { travelUnlock: { $gt: today } },
+      { travel: { $elemMatch: { from: { $ne: null, $lt: tomorrow }, to: null } } },
+      { travelUnlock: { $exists: false }, 'travel.to': { $gte: cutoff } },
+    ];
+    filter.$and = [travelBlock === 'true' ? { $or: blocked } : { $nor: blocked }];
   }
   return filter;
 }
@@ -124,5 +149,6 @@ export async function directoryChoices(req, res) {
     rank: RANKS.map(({ label }) => label), governorate: GOVERNORATES, college: COLLEGES,
     class: classes.filter(Number.isFinite).sort((a, b) => a - b),
     specialty: specialties.filter(Boolean).sort((a, b) => a.localeCompare(b, 'ar')),
+    highest_mil_qualification: MILITARY_QUALIFICATION_LABELS,
   });
 }

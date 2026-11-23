@@ -5,6 +5,7 @@ import EmployeeForm from "../components/EmployeeForm.vue";
 import {
     createEmployee,
     getEmployee,
+    getMilitaryQualifications,
     getRanks,
     updateEmployee,
     uploadImage,
@@ -15,6 +16,7 @@ const router = useRouter();
 const isEdit = computed(() => route.meta.mode === "edit");
 const employee = ref(null);
 const ranks = ref([]);
+const militaryQualifications = ref([]);
 const loading = ref(true);
 const saving = ref(false);
 const error = ref("");
@@ -23,8 +25,14 @@ async function load() {
     loading.value = true;
     error.value = "";
     try {
-        ranks.value = await getRanks();
-        employee.value = isEdit.value ? await getEmployee(route.params.id) : {};
+        const [rankOptions, qualificationOptions, record] = await Promise.all([
+            getRanks(),
+            getMilitaryQualifications(),
+            isEdit.value ? getEmployee(route.params.id) : {},
+        ]);
+        ranks.value = rankOptions;
+        militaryQualifications.value = qualificationOptions;
+        employee.value = record;
     } catch (e) {
         error.value = e.message;
     } finally {
@@ -85,14 +93,16 @@ watch(() => route.fullPath, load);
         <div v-if="loading" class="loading-card">
             <span class="spinner"></span>جارٍ تحميل البيانات…
         </div>
-        <div v-else-if="error && !employee && isEdit" class="alert error">
+        <div v-else-if="error && !employee" class="alert error">
             {{ error }}
-            <RouterLink to="/employees/new">إضافة سجل جديد</RouterLink>
+            <RouterLink v-if="isEdit" to="/employees/new">إضافة سجل جديد</RouterLink>
+            <button type="button" class="button" @click="load">إعادة المحاولة</button>
         </div>
         <EmployeeForm
             v-else
             :employee="employee || {}"
             :ranks="ranks"
+            :military-qualifications="militaryQualifications"
             :saving="saving"
             :error="error"
             :is-edit="isEdit"
