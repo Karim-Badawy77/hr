@@ -22,7 +22,7 @@ function ensureId(id) {
 }
 
 export async function createEmployee(req, res) {
-  const employee = new Employee(req.body);
+  const employee = new Employee({ type: 'عامل', ...req.body });
   await employee.validate();
   validateTravelAssignments(employee.travel ?? []);
   employee.travelUnlock = travelUnlock(employee.travel ?? []);
@@ -44,7 +44,7 @@ export async function updateEmployee(req, res) {
   if (!employee) throw notFound();
   const previousTravel = [...(employee.travel ?? [])];
   const editableFields = [
-    'image', 'rank', 'name', 'milId', 'seniorityId', 'nationalId', 'dates',
+    'image', 'rank', 'type', 'current_unit', 'name', 'milId', 'seniorityId', 'nationalId', 'dates',
     'height', 'weight', 'phones', 'social', 'qualifications', 'reports',
     'travel', 'previousPositions', 'penalties', 'health', 'notes',
   ];

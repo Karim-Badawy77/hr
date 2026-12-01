@@ -78,6 +78,8 @@ const employeeSchema = new mongoose.Schema(
             required: [true, "الرتبة مطلوبة"],
             enum: RANKS.map(({ label }) => label),
         },
+        type: { type: String, enum: ["عامل", "فني", ""] },
+        current_unit: { type: String, trim: true },
         name: { type: String, required: [true, "الاسم مطلوب"], trim: true },
         milId: {
             type: String,

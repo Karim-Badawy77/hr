@@ -123,8 +123,13 @@ onMounted(load);
                     <div>
                         <small>الاسم بالكامل</small><b>{{ employee.name }}</b>
                     </div>
-                    <div>
-                        <small>الرتبة</small><b>{{ employee.rank }}</b>
+                    <div class="rank-details">
+                        <div>
+                            <small>الرتبة</small><b>{{ employee.rank }}</b>
+                        </div>
+                        <div>
+                            <small>التصنيف</small><b>{{ display(employee.type) }}</b>
+                        </div>
                     </div>
                     <div>
                         <small>الرقم العسكري</small
@@ -137,6 +142,10 @@ onMounted(load);
                     <div>
                         <small>رقم الأقدمية</small
                         ><b>{{ display(employee.seniorityId) }}</b>
+                    </div>
+                    <div>
+                        <small>الوحدة الحالية</small>
+                        <b>{{ display(employee.current_unit) }}</b>
                     </div>
                     <div>
                         <small>تاريخ الميلاد</small
@@ -463,3 +472,17 @@ onMounted(load);
         </div>
     </section>
 </template>
+
+<style scoped>
+.detail-grid > .rank-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.rank-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+</style>

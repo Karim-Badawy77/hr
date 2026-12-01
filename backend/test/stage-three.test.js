@@ -111,7 +111,7 @@ test('same-origin browser exports reach authentication even when a proxy rewrite
 });
 
 
-test('group reports return only selected fields from active roster members', async t => {
+test('group reports include selected current units and the technician suffix in rank', async t => {
   const groupId = '507f1f77bcf86cd799439011';
   const memberId = '507f1f77bcf86cd799439012';
   t.mock.method(Group, 'findOne', filter => {
@@ -122,23 +122,32 @@ test('group reports return only selected fields from active roster members', asy
     assert.deepEqual(filter, { _id: { $in: [memberId] }, deletedAt: null });
     return {
       select(columns) {
-        assert.equal(columns, 'milId name');
+        assert.equal(columns, 'milId name rank current_unit type');
         return this;
       },
       collation() { return this; },
       sort() { return this; },
-      lean: async () => [{ milId: '00123', name: 'أحمد', nationalId: '12345678901234' }],
+      lean: async () => [
+        { milId: '00123', name: 'أحمد', rank: 'نقيب', type: 'فني', current_unit: 'وحدة الاختبار', nationalId: '12345678901234' },
+        { milId: '00124', name: 'محمد', rank: 'رائد', type: 'عامل' },
+        { milId: '00125', name: 'علي', rank: 'رائد' },
+      ],
     };
   });
   const req = {
     params: { scope: 'groups', id: groupId },
-    body: { title: '  تقرير الفريق  ', columns: ['milId', 'name'], format: 'pdf' },
+    body: { title: '  تقرير الفريق  ', columns: ['milId', 'name', 'rank', 'current_unit'], format: 'pdf' },
   };
   await exportReport(req, {
+    status: code => assert.fail(`Expected report data, received status ${code}`),
     json: data => assert.deepEqual(data, {
       title: 'تقرير الفريق',
-      headers: ['الرقم العسكري', 'الاسم'],
-      rows: [['00123', 'أحمد']],
+      headers: ['الرقم العسكري', 'الاسم', 'الرتبة', 'الوحدة الحالية'],
+      rows: [
+        ['00123', 'أحمد', 'نقيب ف', 'وحدة الاختبار'],
+        ['00124', 'محمد', 'رائد', ''],
+        ['00125', 'علي', 'رائد', ''],
+      ],
     }),
   });
 });

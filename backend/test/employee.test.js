@@ -2,6 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Employee } from "../src/models/employee.js";
 
+test("employee stores classification and trims the current unit", () => {
+    const employee = new Employee({ type: "فني", current_unit: " وحدة الاختبار " });
+
+    assert.equal(employee.toObject().type, "فني");
+    assert.equal(employee.toObject().current_unit, "وحدة الاختبار");
+    assert.equal(employee.validateSync()?.errors.type, undefined);
+    employee.type = "عامل";
+    assert.equal(employee.validateSync()?.errors.type, undefined);
+    employee.type = "غير صالح";
+    assert.equal(employee.validateSync()?.errors.type?.kind, "enum");
+});
+
 test("employee model accepts blank optional evaluation scores", async () => {
     const employee = new Employee({
         rank: "نقيب",

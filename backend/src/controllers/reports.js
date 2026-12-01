@@ -6,6 +6,7 @@ import { workbook } from "../services/report-workbook.js";
 const fields = {
     name: "الاسم",
     rank: "الرتبة",
+    current_unit: "الوحدة الحالية",
     milId: "الرقم العسكري",
     seniorityId: "رقم الأقدمية",
     nationalId: "الرقم القومي",
@@ -120,8 +121,9 @@ export async function exportReport(req, res) {
         filter._id = { $in: group.memberIds };
     }
 
+    const projection = columns.includes("rank") ? [...columns, "type"] : columns;
     const employees = await Employee.find(filter)
-        .select(columns.join(" "))
+        .select(projection.join(" "))
         .collation({ locale: "ar", numericOrdering: true })
         .sort({ milId: 1, _id: 1 })
         .lean();
@@ -132,13 +134,15 @@ export async function exportReport(req, res) {
         title: title.trim(),
         headers: columns.map((column) => fields[column]),
         rows: employees.map((employee) =>
-            columns.map((column) =>
-                display(
-                    column
-                        .split(".")
-                        .reduce((value, key) => value?.[key], employee),
-                ),
-            ),
+            columns.map((column) => {
+                const value = column
+                    .split(".")
+                    .reduce((value, key) => value?.[key], employee);
+                if (column === "rank" && value && employee.type === "فني") {
+                    return `${value} ف`;
+                }
+                return display(value);
+            }),
         ),
     };
     if (format === "pdf") return res.json(data);

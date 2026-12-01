@@ -56,6 +56,7 @@ const imageInput = ref(null);
 function blank() {
     return {
         rank: "",
+        current_unit: "",
         name: "",
         milId: "",
         seniorityId: "",
@@ -116,6 +117,8 @@ function fromMonthInput(value) {
 function mergeEmployee(source = {}) {
     const model = blank();
     Object.assign(model, source);
+    model.type = source.type ?? (props.isEdit ? "" : "عامل");
+    model.current_unit = source.current_unit ?? "";
     model.dates = { ...blank().dates, ...source.dates };
     for (const key of Object.keys(model.dates))
         model.dates[key] = toInput(model.dates[key]);
@@ -338,19 +341,29 @@ function submit() {
                                 required
                                 placeholder="الاسم رباعي كما هو بالبطاقة"
                         /></label>
-                        <label class="field"
-                            ><span>الرتبة العسكرية <i>*</i></span
-                            ><select v-model="form.rank" required>
-                                <option value="" disabled>اختر الرتبة</option>
-                                <option
-                                    v-for="rank in ranks"
-                                    :key="rank.label"
-                                    :value="rank.label"
-                                >
-                                    {{ rank.label }}
-                                </option>
-                            </select></label
-                        >
+                        <div class="rank-fields">
+                            <label class="field">
+                                <span>الرتبة العسكرية <i>*</i></span>
+                                <select v-model="form.rank" required>
+                                    <option value="" disabled>اختر الرتبة</option>
+                                    <option
+                                        v-for="rank in ranks"
+                                        :key="rank.label"
+                                        :value="rank.label"
+                                    >
+                                        {{ rank.label }}
+                                    </option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>التصنيف</span>
+                                <select v-model="form.type">
+                                    <option value="">اختر التصنيف</option>
+                                    <option value="عامل">عامل</option>
+                                    <option value="فني">فني</option>
+                                </select>
+                            </label>
+                        </div>
                         <label class="field"
                             ><span>الرقم العسكري <i>*</i></span
                             ><input
@@ -374,6 +387,10 @@ function submit() {
                                 maxlength="14"
                                 dir="rtl"
                         /></label>
+                        <label class="field">
+                            <span>الوحدة الحالية</span>
+                            <input v-model.trim="form.current_unit" />
+                        </label>
                         <div class="phone-list">
                             <div class="repeat-title">
                                 <span>أرقام الهاتف</span>
@@ -1078,6 +1095,12 @@ function submit() {
 </template>
 
 <style scoped>
+.rank-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+}
 .report-field {
     display: grid;
     gap: 5px;
