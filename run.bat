@@ -42,13 +42,19 @@ call npm run build
 if errorlevel 1 goto :build_error
 
 echo.
-echo Starting the HR system. Open http://localhost:5173 in your browser.
+echo Starting the HR system. Open http://localhost:3000 in your browser.
 echo MongoDB must be running and reachable at the address in .env.
 echo Press Ctrl+C to stop the system.
 echo.
-call npm run dev
+echo Starting app...
+echo.
+echo Opening website in browser
+start http://localhost:3000
+echo.
+call npm start
 if errorlevel 1 goto :error
 exit /b 0
+
 
 :node_error
 echo Node.js 20 or newer is required.
