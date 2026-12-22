@@ -1,0 +1,14 @@
+
+.report-table-heading { justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.performance-table-scroll { max-width: 100%; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.performance-table { width: 100%; border-collapse: collapse; text-align: start; font-size: .875rem; }
+.performance-table th { background: var(--pale); color: var(--ink); white-space: nowrap; }
+.performance-table :is(th, td) { padding: 8px; border-bottom: 1px solid var(--line); text-align: start; }
+.performance-table tbody tr:last-child td { border-bottom: 0; }
+.performance-table-edit { min-width: 66rem; }
+.performance-table-edit :is(input, select, button) { min-height: 44px; }
+.performance-table-edit :is(input, select) { width: 100%; font: inherit; padding-inline: 8px; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 6px; }
+.performance-table-edit input[type="number"] { min-width: 5rem; }
+.performance-table-edit .remove-button { min-width: 44px; }
+.performance-table-scroll:focus-visible,
+.performance-table :focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }

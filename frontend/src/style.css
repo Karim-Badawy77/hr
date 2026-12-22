@@ -17,3 +17,17 @@ body{line-height:1.65;background:#f2f7fa}.sidebar{background:#123349;border-left
 
 /* Photo occupies one grid cell; employee fields continue beneath it */
 .identity-layout{display:grid;direction:ltr;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.identity-layout>.photo-box{grid-column:1;grid-row:1;align-self:start;width:128px}.identity-layout>.field-grid{display:contents}.identity-layout .field{direction:rtl}@media(max-width:760px){.identity-layout{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.identity-layout>.photo-box{grid-column:1;grid-row:1;width:112px}}
+
+.field-grid > .measurement-row,
+.detail-grid > .measurement-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.measurement-row > * { min-width: 0; }
+.measurement-row input { width: 100%; }
+.detail-grid > .measurement-row { align-items: start; }
+.measurement-row > div { display: grid; }

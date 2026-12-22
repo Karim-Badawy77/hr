@@ -45,7 +45,7 @@ export async function updateEmployee(req, res) {
   const previousTravel = [...(employee.travel ?? [])];
   const editableFields = [
     'image', 'rank', 'type', 'current_unit', 'name', 'milId', 'seniorityId', 'nationalId', 'dates',
-    'height', 'weight', 'phones', 'social', 'qualifications', 'reports',
+    'height', 'weight', 'serviceBranch', 'serviceType', 'otherDisciplinaryData', 'awards', 'currentCivilTraining', 'currentMissions', 'phones', 'social', 'qualifications', 'reports',
     'travel', 'previousPositions', 'penalties', 'health', 'notes',
   ];
   for (const field of editableFields) {

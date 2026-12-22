@@ -1,4 +1,8 @@
 <script setup>
+import EmployeeSectionToolbar from "../components/EmployeeSectionToolbar.vue";
+import "../employee-sections.css";
+import "../performance-reports.css";
+import { newestPositions } from "../previousPositions.js";
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter, RouterLink } from "vue-router";
 import { deleteEmployee, getEmployee } from "../api/employees.js";
@@ -18,6 +22,10 @@ function formatDate(value) {
     if (!value) return "—";
     const date = new Date(value);
     return Number.isNaN(date.valueOf()) ? value : dateFormat.format(date);
+}
+function reportEndMonth(value) {
+    const match = /^(\d{1,2})\/(\d{4})$/.exec(String(value ?? ""));
+    return match ? Number(match[2]) * 12 + Number(match[1]) : -Infinity;
 }
 function display(value) {
     return value === undefined || value === null || value === "" ? "—" : value;
@@ -101,6 +109,7 @@ onMounted(load);
                 <div class="profile-actions">
                     <ReportExport
                         scope="employees"
+                        :employee="employee"
                         :id="employee._id"
                         :heading="employee.name"
                     />
@@ -117,331 +126,515 @@ onMounted(load);
                 </div>
             </div>
 
-            <div id="basics" class="details-section">
-                <h3><span>٠١</span>البيانات الأساسية</h3>
-                <div class="detail-grid">
-                    <div>
-                        <small>الاسم بالكامل</small><b>{{ employee.name }}</b>
-                    </div>
-                    <div class="rank-details">
+            <EmployeeSectionToolbar />
+            <details id="basics" class="details-section employee-section" open>
+                <summary>البيانات الأساسية</summary>
+                <div class="employee-section-body">
+                    <div class="detail-grid">
                         <div>
-                            <small>الرتبة</small><b>{{ employee.rank }}</b>
+                            <small>الاسم بالكامل</small
+                            ><b>{{ employee.name }}</b>
+                        </div>
+                        <div class="rank-details">
+                            <div>
+                                <small>الرتبة</small><b>{{ employee.rank }}</b>
+                            </div>
+                            <div>
+                                <small>التصنيف</small
+                                ><b>{{ display(employee.type) }}</b>
+                            </div>
                         </div>
                         <div>
-                            <small>التصنيف</small><b>{{ display(employee.type) }}</b>
-                        </div>
-                    </div>
-                    <div>
-                        <small>الرقم العسكري</small
-                        ><b dir="rtl">{{ employee.milId }}</b>
-                    </div>
-                    <div>
-                        <small>الرقم القومي</small
-                        ><b dir="rtl">{{ display(employee.nationalId) }}</b>
-                    </div>
-                    <div>
-                        <small>رقم الأقدمية</small
-                        ><b>{{ display(employee.seniorityId) }}</b>
-                    </div>
-                    <div>
-                        <small>الوحدة الحالية</small>
-                        <b>{{ display(employee.current_unit) }}</b>
-                    </div>
-                    <div>
-                        <small>تاريخ الميلاد</small
-                        ><b>{{ formatDate(employee.dates?.birth) }}</b>
-                    </div>
-                    <div>
-                        <small>تاريخ التعيين</small
-                        ><b>{{ formatDate(employee.dates?.employment) }}</b>
-                    </div>
-                    <div>
-                        <small>آخر ترقية</small
-                        ><b>{{
-                            formatDate(employee.dates?.latestPromotion)
-                        }}</b>
-                    </div>
-                    <div>
-                        <div>
-                            <small>الطول </small
-                            ><b
-                                >{{ display(employee.height)
-                                }}<template v-if="employee.height">
-                                    سم</template
-                                ></b
-                            >
+                            <small>الرقم العسكري</small
+                            ><b dir="rtl">{{ employee.milId }}</b>
                         </div>
                         <div>
-                            <small>الوزن </small
-                            ><b
-                                >{{ display(employee.weight)
-                                }}<template v-if="employee.weight">
-                                    كجم</template
-                                ></b
-                            >
+                            <small>الرقم القومي</small
+                            ><b dir="rtl">{{ display(employee.nationalId) }}</b>
                         </div>
-                    </div>
+                        <div>
+                            <small>رقم الأقدمية</small
+                            ><b>{{ display(employee.seniorityId) }}</b>
+                        </div>
+                        <div>
+                            <small>الوظيفة الحالية</small>
+                            <b>{{ display(employee.current_unit) }}</b>
+                        </div>
+                        <div>
+                            <small>السلاح</small
+                            ><b>{{
+                                display(
+                                    employee.serviceBranch ||
+                                        employee.branchCode,
+                                )
+                            }}</b>
+                        </div>
+                        <div>
+                            <small>نوع الخدمة</small
+                            ><b>{{ display(employee.serviceType) }}</b>
+                        </div>
+                        <div>
+                            <small>تاريخ شغل الوظيفة الحالية</small
+                            ><b>{{
+                                formatDate(employee.dates?.currentPosition)
+                            }}</b>
+                        </div>
+                        <div>
+                            <small>تاريخ الميلاد</small
+                            ><b>{{ formatDate(employee.dates?.birth) }}</b>
+                        </div>
+                        <div>
+                            <small>تاريخ التعيين</small
+                            ><b>{{ formatDate(employee.dates?.employment) }}</b>
+                        </div>
+                        <div>
+                            <small>آخر ترقية</small
+                            ><b>{{
+                                formatDate(employee.dates?.latestPromotion)
+                            }}</b>
+                        </div>
+                        <div class="measurement-row">
+                            <div>
+                                <small>تاريخ قياس الطول والوزن</small
+                                ><b>{{
+                                    formatDate(employee.dates?.measurement)
+                                }}</b>
+                            </div>
+                            <div>
+                                <small>الطول</small
+                                ><b
+                                    >{{ display(employee.height)
+                                    }}<template v-if="employee.height != null">
+                                        سم</template
+                                    ></b
+                                >
+                            </div>
+                            <div>
+                                <small>الوزن</small
+                                ><b
+                                    >{{ display(employee.weight)
+                                    }}<template v-if="employee.weight != null">
+                                        كجم</template
+                                    ></b
+                                >
+                            </div>
+                        </div>
 
-                    <div class="detail-wide">
-                        <small>أرقام الهاتف</small>
+                        <div class="detail-wide">
+                            <small>أرقام الهاتف</small>
+                            <div
+                                v-if="employee.phones?.length"
+                                class="phone-details"
+                            >
+                                <b
+                                    v-for="(phone, index) in employee.phones"
+                                    :key="`${phone}-${index}`"
+                                    dir="ltr"
+                                    >{{ phone }}</b
+                                >
+                            </div>
+                            <b v-else>—</b>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details id="social" class="details-section employee-section">
+                <summary>الحالة الاجتماعية</summary>
+                <div class="employee-section-body">
+                    <div class="detail-grid">
+                        <div>
+                            <small>الحالة الاجتماعية</small
+                            ><b>{{
+                                display(employee.social?.maritalStatus)
+                            }}</b>
+                        </div>
+                        <div>
+                            <small>الديانة</small
+                            ><b>{{ display(employee.social?.religion) }}</b>
+                        </div>
+                        <div>
+                            <small>الأبناء</small
+                            ><b
+                                >{{ employee.social?.offspring?.male || 0 }}
+                                ذكور ·
+                                {{ employee.social?.offspring?.female || 0 }}
+                                إناث</b
+                            >
+                        </div>
+                        <div>
+                            <small>المحافظة</small
+                            ><b>{{ display(employee.social?.governorate) }}</b>
+                        </div>
+                        <div class="detail-wide">
+                            <small>تفاصيل العنوان</small
+                            ><b>{{
+                                display(employee.social?.addressDetail)
+                            }}</b>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details
+                id="qualifications"
+                class="details-section employee-section"
+            >
+                <summary>المؤهلات والدورات</summary>
+                <div class="employee-section-body">
+                    <div class="detail-grid">
+                        <div>
+                            <small>اعلي تأهيل عسكري</small>
+                            <b>{{
+                                display(
+                                    employee.qualifications
+                                        ?.highest_mil_qualification,
+                                )
+                            }}</b>
+                        </div>
+                        <div>
+                            <small>الدفعة</small
+                            ><b>{{
+                                display(employee.qualifications?.class)
+                            }}</b>
+                        </div>
+                        <div>
+                            <small>الكلية</small
+                            ><b>{{
+                                display(employee.qualifications?.college)
+                            }}</b>
+                        </div>
+                        <div>
+                            <small>التقدير</small
+                            ><b>{{
+                                display(employee.qualifications?.grade)
+                            }}</b>
+                        </div>
+                        <div>
+                            <small>التخصص</small
+                            ><b>{{
+                                display(employee.qualifications?.specialty)
+                            }}</b>
+                        </div>
                         <div
-                            v-if="employee.phones?.length"
-                            class="phone-details"
+                            v-for="key in [
+                                'arkan',
+                                'naserAcademy',
+                                'msc',
+                                'phd',
+                            ]"
+                            :key="key"
                         >
-                            <b
-                                v-for="(phone, index) in employee.phones"
-                                :key="`${phone}-${index}`"
-                                dir="ltr"
-                                >{{ phone }}</b
-                            >
+                            <small>{{
+                                {
+                                    arkan: "أركان حرب",
+                                    naserAcademy: "أكاديمية ناصر",
+                                    msc: "ماجستير",
+                                    phd: "دكتوراه",
+                                }[key]
+                            }}</small
+                            ><b>{{
+                                employee.qualifications?.[key]
+                                    ? "حاصل عليها"
+                                    : "لا يوجد"
+                            }}</b>
                         </div>
-                        <b v-else>—</b>
                     </div>
-                </div>
-            </div>
-
-            <div id="social" class="details-section">
-                <h3><span>٠٢</span>الحالة الاجتماعية</h3>
-                <div class="detail-grid">
-                    <div>
-                        <small>الحالة الاجتماعية</small
-                        ><b>{{ display(employee.social?.maritalStatus) }}</b>
-                    </div>
-                    <div>
-                        <small>الديانة</small
-                        ><b>{{ display(employee.social?.religion) }}</b>
-                    </div>
-                    <div>
-                        <small>الأبناء</small
-                        ><b
-                            >{{ employee.social?.offspring?.male || 0 }} ذكور ·
-                            {{ employee.social?.offspring?.female || 0 }}
-                            إناث</b
+                    <div
+                        v-for="group in ['military', 'civil']"
+                        :key="group"
+                        class="details-table"
+                    >
+                        <h4>
+                            {{
+                                group === "military"
+                                    ? "الدورات العسكرية"
+                                    : "تأهيل مدني"
+                            }}
+                        </h4>
+                        <p
+                            v-if="!employee.qualifications?.[group]?.length"
+                            class="muted"
                         >
+                            لا توجد بيانات
+                        </p>
+                        <div
+                            v-for="item in employee.qualifications?.[group]"
+                            :key="item._id"
+                            class="record-row"
+                        >
+                            <b>{{ item.name }}</b
+                            ><span>{{ formatDate(item.achievedAt) }}</span
+                            ><span>{{ display(item.grade) }}</span>
+                        </div>
                     </div>
-                    <div>
-                        <small>المحافظة</small
-                        ><b>{{ display(employee.social?.governorate) }}</b>
-                    </div>
-                    <div class="detail-wide">
-                        <small>تفاصيل العنوان</small
-                        ><b>{{ display(employee.social?.addressDetail) }}</b>
+                    <div class="details-table">
+                        <h4>تأهيل مدني حالي</h4>
+                        <p
+                            v-if="!employee.currentCivilTraining?.length"
+                            class="muted"
+                        >
+                            لا توجد بيانات
+                        </p>
+                        <div
+                            v-for="(
+                                item, index
+                            ) in employee.currentCivilTraining"
+                            :key="item._id ?? index"
+                            class="record-row"
+                        >
+                            <b>{{ item.name }}</b
+                            ><span>{{ formatDate(item.date) }}</span
+                            ><span>{{ display(item.grade) }}</span>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <div id="qualifications" class="details-section">
-                <h3><span>٠٣</span>المؤهلات والدورات</h3>
-                <div class="detail-grid">
-                    <div>
-                        <small>اعلي تأهيل عسكري</small>
-                        <b>{{ display(employee.qualifications?.highest_mil_qualification) }}</b>
-                    </div>
-                    <div>
-                        <small>الدفعة</small
-                        ><b>{{ display(employee.qualifications?.class) }}</b>
-                    </div>
-                    <div>
-                        <small>الكلية</small
-                        ><b>{{ display(employee.qualifications?.college) }}</b>
-                    </div>
-                    <div>
-                        <small>التقدير</small
-                        ><b>{{ display(employee.qualifications?.grade) }}</b>
-                    </div>
-                    <div>
-                        <small>التخصص</small
-                        ><b>{{
-                            display(employee.qualifications?.specialty)
-                        }}</b>
-                    </div>
+            <details id="reports" class="details-section employee-section">
+                <summary id="reports-heading">تقارير الكفاءة</summary>
+                <div class="employee-section-body">
                     <div
-                        v-for="key in ['arkan', 'naserAcademy', 'msc', 'phd']"
-                        :key="key"
+                        class="performance-table-scroll"
+                        tabindex="0"
+                        role="region"
+                        aria-labelledby="reports-heading"
                     >
-                        <small>{{
-                            {
-                                arkan: "أركان حرب",
-                                naserAcademy: "أكاديمية ناصر",
-                                msc: "ماجستير",
-                                phd: "دكتوراه",
-                            }[key]
-                        }}</small
-                        ><b>{{
-                            employee.qualifications?.[key]
-                                ? "حاصل عليها"
-                                : "لا يوجد"
-                        }}</b>
+                        <table
+                            class="performance-table"
+                            aria-labelledby="reports-heading"
+                        >
+                            <thead>
+                                <tr>
+                                    <th scope="col">من (شهر/سنة)</th>
+                                    <th scope="col">إلى (شهر/سنة)</th>
+                                    <th scope="col">نوع التقرير</th>
+                                    <th scope="col">تقدير المباشر</th>
+                                    <th scope="col">درجة المباشر</th>
+                                    <th scope="col">تقدير المصدق</th>
+                                    <th scope="col">درجة المصدق</th>
+                                    <th scope="col">ملحوظة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    v-for="(item, i) in [
+                                        ...(employee.reports ?? []),
+                                    ].sort(
+                                        (a, b) =>
+                                            reportEndMonth(b.to) -
+                                            reportEndMonth(a.to),
+                                    )"
+                                    :key="item._id ?? item"
+                                >
+                                    <td>{{ display(item.from) }}</td>
+                                    <td>{{ display(item.to) }}</td>
+                                    <td>
+                                        {{
+                                            reportEndMonth(item.to) -
+                                                reportEndMonth(item.from) +
+                                                1 >=
+                                            12
+                                                ? "سنوي"
+                                                : "أقل من سنوي"
+                                        }}
+                                    </td>
+                                    <td>{{ display(item.direct) }}</td>
+                                    <td>{{ display(item.directDegree) }}</td>
+                                    <td>{{ display(item.approved) }}</td>
+                                    <td>{{ display(item.degree) }}</td>
+                                    <td>{{ display(item.remark) }}</td>
+                                </tr>
+                                <tr v-if="!employee.reports?.length">
+                                    <td colspan="8">لا توجد تقارير كفاءة.</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-                <div
-                    v-for="group in ['military', 'civil']"
-                    :key="group"
-                    class="details-table"
-                >
-                    <h4>
-                        {{
-                            group === "military"
-                                ? "الدورات العسكرية"
-                                : "المؤهلات المدنية"
-                        }}
-                    </h4>
-                    <p
-                        v-if="!employee.qualifications?.[group]?.length"
-                        class="muted"
+            </details>
+
+            <details id="career" class="details-section employee-section">
+                <summary>السجل الوظيفي والتقييمات</summary>
+                <div class="employee-section-body">
+                    <div
+                        v-for="(list, label) in {
+                            'اختبارات الترقية':
+                                employee.qualifications?.promotionEvaluation,
+                            'اختبارات اللغات':
+                                employee.qualifications?.languageEvaluation,
+                        }"
+                        :key="label"
+                        class="details-table"
                     >
-                        لا توجد بيانات
+                        <h4>{{ label }}</h4>
+                        <p v-if="!list?.length" class="muted">لا توجد بيانات</p>
+                        <div
+                            v-for="(item, i) in list"
+                            :key="item._id || i"
+                            class="record-row"
+                        >
+                            <b>{{
+                                item.name ||
+                                item.lang ||
+                                item.position ||
+                                item.from + " – " + item.to
+                            }}</b
+                            ><span>{{
+                                formatDate(item.date || item.startAt)
+                            }}</span
+                            ><span>{{
+                                display(item.grade || item.degree)
+                            }}</span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details id="positions" class="details-section employee-section">
+                <summary>الوظائف السابقة</summary>
+                <div class="employee-section-body">
+                    <div class="details-table">
+                        <p
+                            v-if="!employee.previousPositions?.length"
+                            class="muted"
+                        >
+                            لا توجد بيانات
+                        </p>
+                        <div
+                            v-for="item in newestPositions(
+                                employee.previousPositions ?? [],
+                            )"
+                            :key="item._id"
+                            class="record-row"
+                        >
+                            <b>{{ item.position }}</b
+                            ><span>{{ formatDate(item.startAt) }}</span
+                            ><span></span>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details id="missions" class="details-section employee-section">
+                <summary>المأموريات والبعثات والانتدابات</summary>
+                <div class="employee-section-body">
+                    <p v-if="employee.travelBlock">
+                        حظر سفر
+                        <span v-if="employee.travelUnlock">
+                            · تاريخ رفع الحظر بعد آخر وصول مسجل:
+                            {{ formatDate(employee.travelUnlock) }}</span
+                        >
                     </p>
-                    <div
-                        v-for="item in employee.qualifications?.[group]"
-                        :key="item._id"
-                        class="record-row"
-                    >
-                        <b>{{ item.name }}</b
-                        ><span>{{ formatDate(item.achievedAt) }}</span
-                        ><span>{{ display(item.grade) }}</span>
+                    <div class="details-table">
+                        <h4>بعثات ومأموريات</h4>
+                        <p v-if="!employee.travel?.length" class="muted">
+                            لا توجد بيانات
+                        </p>
+                        <div
+                            v-for="item in employee.travel"
+                            :key="item._id"
+                            class="record-row"
+                        >
+                            <b>{{ item.country }} · {{ item.cause }}</b
+                            ><span>{{ formatDate(item.from) }}</span
+                            ><span>{{ formatDate(item.to) }}</span>
+                        </div>
+                    </div>
+                    <div class="details-table">
+                        <h4>بعثات حالية</h4>
+                        <p
+                            v-if="!employee.currentMissions?.length"
+                            class="muted"
+                        >
+                            لا توجد بيانات
+                        </p>
+                        <div
+                            v-for="(item, index) in employee.currentMissions"
+                            :key="item._id ?? index"
+                            class="record-row"
+                        >
+                            <b>{{ item.name }}</b
+                            ><span>{{ formatDate(item.date) }}</span
+                            ><span>{{ display(item.grade) }}</span>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <div id="reports" class="details-section">
-                <h3><span>٠٤</span>تقارير الكفاءة</h3>
-                <div
-                    v-for="(list, label) in {
-                        'تقارير الكفاءة': employee.reports,
-                    }"
-                    :key="label"
-                    class="details-table"
-                >
-                    <h4>{{ label }}</h4>
-                    <p v-if="!list?.length" class="muted">لا توجد بيانات</p>
-                    <div
-                        v-for="(item, i) in list"
-                        :key="item._id || i"
-                        class="record-row"
-                    >
-                        <b>{{ item.from + " – " + item.to }}</b
-                        ><span
-                            >المباشر: {{ display(item.direct) }} · المصدق:
-                            {{ display(item.approved) }}</span
-                        ><span>الدرجة: {{ display(item.degree) }}</span>
+            <details id="additional" class="details-section employee-section">
+                <summary>الموقف الطبي</summary>
+                <div class="employee-section-body">
+                    <div class="detail-grid">
+                        <div>
+                            <small>الوصف الطبي</small
+                            ><b>{{ display(employee.health?.description) }}</b>
+                        </div>
+                        <div>
+                            <small>الحالة الطبية</small
+                            ><b>{{ display(employee.health?.status) }}</b>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <div id="career" class="details-section">
-                <h3><span>٠٥</span>السجل الوظيفي والتقييمات</h3>
-                <div
-                    v-for="(list, label) in {
-                        'اختبارات الترقية':
-                            employee.qualifications?.promotionEvaluation,
-                        'اختبارات اللغات':
-                            employee.qualifications?.languageEvaluation,
-                    }"
-                    :key="label"
-                    class="details-table"
-                >
-                    <h4>{{ label }}</h4>
-                    <p v-if="!list?.length" class="muted">لا توجد بيانات</p>
-                    <div
-                        v-for="(item, i) in list"
-                        :key="item._id || i"
-                        class="record-row"
-                    >
-                        <b>{{
-                            item.name ||
-                            item.lang ||
-                            item.position ||
-                            item.from + " – " + item.to
-                        }}</b
-                        ><span>{{ formatDate(item.date || item.startAt) }}</span
-                        ><span>{{ display(item.grade || item.degree) }}</span>
+            <details id="awards" class="details-section employee-section">
+                <summary>الأوسمة والأنواط</summary>
+                <div class="employee-section-body">
+                    <div class="details-table">
+                        <p v-if="!employee.awards?.length" class="muted">
+                            لا توجد بيانات
+                        </p>
+                        <div
+                            v-for="(item, index) in employee.awards"
+                            :key="item._id ?? index"
+                            class="record-row"
+                        >
+                            <b>{{ item.name }}</b
+                            ><span>{{ formatDate(item.date) }}</span
+                            ><span>{{ display(item.grade) }}</span>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <div id="positions" class="details-section">
-                <h3><span>٠٦</span>الوظائف السابقة</h3>
-                <div class="details-table">
-                    <h4>الوظائف السابقة</h4>
-                    <p v-if="!employee.previousPositions?.length" class="muted">
-                        لا توجد بيانات
-                    </p>
+            <details id="penalties" class="details-section employee-section">
+                <summary>الجزاءات</summary>
+                <div class="employee-section-body">
+                    <div class="details-table">
+                        <h4>الجزاءات والمحاكمات</h4>
+                        <p v-if="!employee.penalties?.length" class="muted">
+                            لا توجد بيانات
+                        </p>
+                        <div
+                            v-for="item in employee.penalties"
+                            :key="item._id"
+                            class="record-row"
+                        >
+                            <b>{{ item.penalty }}</b
+                            ><span>{{ formatDate(item.date) }}</span
+                            ><span></span>
+                        </div>
+                    </div>
                     <div
-                        v-for="item in employee.previousPositions"
-                        :key="item._id"
-                        class="record-row"
+                        v-if="
+                            employee.notes?.length ||
+                            employee.otherDisciplinaryData
+                        "
+                        class="details-table"
                     >
-                        <b>{{ item.position }}</b
-                        ><span>{{ formatDate(item.startAt) }}</span
-                        ><span></span>
+                        <h4>بيانات أخرى</h4>
+                        <p v-if="employee.otherDisciplinaryData">
+                            {{ employee.otherDisciplinaryData }}
+                        </p>
+                        <ul class="notes-list">
+                            <li v-for="(note, i) in employee.notes" :key="i">
+                                {{ note }}
+                            </li>
+                        </ul>
                     </div>
                 </div>
-            </div>
-
-            <div id="missions" class="details-section">
-                <h3><span>٠٧</span>المأموريات والبعثات والانتدابات</h3>
-                <p v-if="employee.travelBlock">
-                    حظر سفر
-                    <span v-if="employee.travelUnlock"> · تاريخ رفع الحظر بعد آخر وصول مسجل: {{ formatDate(employee.travelUnlock) }}</span>
-                </p>
-                <div class="details-table">
-                    <h4>بعثات ومأموريات</h4>
-                    <p v-if="!employee.travel?.length" class="muted">
-                        لا توجد بيانات
-                    </p>
-                    <div
-                        v-for="item in employee.travel"
-                        :key="item._id"
-                        class="record-row"
-                    >
-                        <b>{{ item.country }} · {{ item.cause }}</b
-                        ><span>{{ formatDate(item.from) }}</span
-                        ><span>{{ formatDate(item.to) }}</span>
-                    </div>
-                </div>
-            </div>
-
-            <div id="penalties" class="details-section">
-                <h3><span>٠٨</span>الجزاءات</h3>
-                <div class="details-table">
-                    <h4>الجزاءات والمحاكمات</h4>
-                    <p v-if="!employee.penalties?.length" class="muted">
-                        لا توجد بيانات
-                    </p>
-                    <div
-                        v-for="item in employee.penalties"
-                        :key="item._id"
-                        class="record-row"
-                    >
-                        <b>{{ item.penalty }}</b
-                        ><span>{{ formatDate(item.date) }}</span
-                        ><span></span>
-                    </div>
-                </div>
-            </div>
-
-            <div id="additional" class="details-section">
-                <h3><span>٠٩</span>بيانات إضافية</h3>
-                <div class="detail-grid">
-                    <div>
-                        <small>الوصف الطبي</small
-                        ><b>{{ display(employee.health?.description) }}</b>
-                    </div>
-                    <div>
-                        <small>الحالة الطبية</small
-                        ><b>{{ display(employee.health?.status) }}</b>
-                    </div>
-                </div>
-                <div v-if="employee.notes?.length" class="details-table">
-                    <h4>ملاحظات</h4>
-                    <ul class="notes-list">
-                        <li v-for="(note, i) in employee.notes" :key="i">
-                            {{ note }}
-                        </li>
-                    </ul>
-                </div>
-            </div>
+            </details>
         </template>
         <div
             v-if="showConfirm"
@@ -484,5 +677,10 @@ onMounted(load);
     display: flex;
     flex-direction: column;
     gap: 5px;
+}
+
+.details-table {
+    margin-top: 0;
+    border-top: 0;
 }
 </style>

@@ -13,7 +13,8 @@
     "render-build": "npm install && npm run build",
     "test": "node --test backend/test/*.test.js",
     "user:create": "node backend/scripts/create-user.js",
-    "user:password": "node backend/scripts/change-password.js"
+    "user:password": "node backend/scripts/change-password.js",
+    "migrate:service-branch": "node --env-file-if-exists=.env backend/migrations/backfill-service-branch.js"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",

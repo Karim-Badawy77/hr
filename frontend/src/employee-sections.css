@@ -1,0 +1,49 @@
+.employee-section.employee-section {
+    padding: 0;
+    min-width: 0;
+    scroll-margin-block-start: 16px;
+}
+.employee-section > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    padding: 12px clamp(14px, 3vw, 24px);
+    cursor: pointer;
+    list-style: none;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+.employee-section > summary::-webkit-details-marker { display: none; }
+.employee-section > summary::after {
+    content: "";
+    inline-size: 8px;
+    block-size: 8px;
+    flex: none;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-inline-end: 4px;
+}
+.employee-section[open] > summary::after { transform: rotate(225deg); }
+.employee-section > summary:hover,
+.employee-section[open] > summary { background: var(--pale); }
+.employee-section > summary:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: -3px;
+}
+.employee-section-body {
+    min-width: 0;
+    padding: clamp(14px, 3vw, 24px);
+    border-block-start: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+.employee-section-actions { display: flex; justify-content: flex-end; margin-block-end: 12px; }
+.employee-form { min-width: 0; }
+@media (max-width: 480px) {
+    .employee-section .identity-layout { grid-template-columns: minmax(0, 1fr); }
+    .employee-section .measurement-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .employee-section .measurement-row > :first-child { grid-column: 1 / -1; }
+}

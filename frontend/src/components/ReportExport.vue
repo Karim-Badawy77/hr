@@ -1,8 +1,10 @@
 <script setup>
-import { nextTick, ref } from 'vue';
+import EmployeeCardPrint from "./EmployeeCardPrint.vue";
+import { computed, watch, nextTick, ref } from 'vue';
 import { request } from '../api/employees.js';
 
 const props = defineProps({
+  employee: Object,
   scope: { type: String, required: true },
   id: { type: String, required: true },
   heading: { type: String, required: true },
@@ -18,6 +20,12 @@ const busy = ref(false);
 const loading = ref(false);
 const error = ref('');
 const printData = ref(null);
+
+const card = computed(() => props.scope === 'employees' && format.value === 'pdf');
+watch(card, active => {
+  error.value = '';
+  if (!active && !fields.value.length && !loading.value) loadFields();
+});
 
 async function loadFields() {
   loading.value = true;
@@ -37,7 +45,7 @@ function open() {
   title.value = props.heading.slice(0, 150);
   error.value = '';
   dialog.value.showModal();
-  if (!fields.value.length && !loading.value) loadFields();
+  if (!card.value && !fields.value.length && !loading.value) loadFields();
 }
 
 function download(blob) {
@@ -50,12 +58,12 @@ function download(blob) {
 }
 
 async function submit() {
-  if (busy.value || !columns.value.length) return;
+  if (busy.value || (!card.value && !columns.value.length)) return;
   busy.value = true;
   error.value = '';
   try {
     const selected = new Set(columns.value);
-    const result = await request('/reports/' + props.scope + '/' + encodeURIComponent(props.id), {
+    const result = card.value ? props.employee : await request('/reports/' + props.scope + '/' + encodeURIComponent(props.id), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -70,8 +78,12 @@ async function submit() {
       dialog.value.close();
     } else {
       printData.value = result;
-      dialog.value.close();
       await nextTick();
+      if (card.value) {
+        const photo = document.querySelector('.employee-card img');
+        await Promise.all([document.fonts.ready, photo?.decode().catch(() => photo.hidden = true)]);
+      }
+      dialog.value.close();
       window.addEventListener('afterprint', () => { printData.value = null; }, { once: true });
       window.print();
     }
@@ -90,7 +102,7 @@ async function submit() {
       @cancel="busy && $event.preventDefault()" @close="trigger?.focus()">
       <h2 id="report-heading">تصدير تقرير</h2>
       <form class="stage-three-form" @submit.prevent="submit">
-        <label class="field">
+        <label v-if="!card" class="field">
           <span>عنوان التقرير</span>
           <input v-model.trim="title" required maxlength="150" dir="auto" autofocus />
         </label>
@@ -102,8 +114,9 @@ async function submit() {
           </select>
         </label>
         <p v-if="format === 'pdf'" class="report-hint">اختر «حفظ بتنسيق PDF» في نافذة الطباعة.</p>
-        <p v-if="loading" role="status">جارٍ تحميل الحقول…</p>
-        <fieldset v-if="fields.length" class="report-fields" :disabled="busy">
+        <p v-if="card" class="report-hint">كارت بيانات ضابط بالخدمة — A4 طولي</p>
+        <p v-else-if="loading" role="status">جارٍ تحميل الحقول…</p>
+        <fieldset v-if="!card && fields.length" class="report-fields" :disabled="busy">
           <legend>البيانات المراد تضمينها</legend>
           <div class="report-field-actions">
             <button class="button secondary" type="button" @click="columns = fields.map(field => field.id)">تحديد الكل</button>
@@ -118,19 +131,19 @@ async function submit() {
         </fieldset>
         <p v-if="error" class="alert error" role="alert">{{ error }}</p>
         <div class="report-field-actions">
-          <button class="button primary" type="submit" :disabled="busy || !columns.length">
+          <button class="button primary" type="submit" :disabled="busy || (!card && !columns.length)">
             {{ busy ? 'جارٍ إعداد التقرير…' : format === 'pdf' ? 'فتح نافذة الطباعة' : 'تنزيل Excel' }}
           </button>
-          <button v-if="error && !fields.length" class="button secondary" type="button" @click="loadFields">إعادة المحاولة</button>
+          <button v-if="!card && error && !fields.length" class="button secondary" type="button" @click="loadFields">إعادة المحاولة</button>
           <button class="button secondary" type="button" :disabled="busy" @click="dialog.close()">إلغاء</button>
         </div>
       </form>
     </dialog>
-    <article v-if="printData" class="print-report"
-      :class="{ 'print-group-report': scope === 'groups' }" dir="rtl" lang="ar">
+    <EmployeeCardPrint v-if="printData && card" :employee="printData" />
+    <article v-else-if="printData" class="print-report print-group-report" dir="rtl" lang="ar">
       <h1>{{ printData.title }}</h1>
       <p v-if="!printData.rows.length">لا يوجد موظفون في المجموعة.</p>
-      <table v-else-if="scope === 'groups'">
+      <table v-else>
         <thead>
           <tr>
             <th v-for="header in printData.headers" :key="header" scope="col">{{ header }}</th>
@@ -139,14 +152,6 @@ async function submit() {
         <tbody>
           <tr v-for="(row, index) in printData.rows" :key="index">
             <td v-for="(value, column) in row" :key="column">{{ value }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <table v-else>
-        <tbody>
-          <tr v-for="(header, column) in printData.headers" :key="header">
-            <th scope="row">{{ header }}</th>
-            <td>{{ printData.rows[0][column] }}</td>
           </tr>
         </tbody>
       </table>

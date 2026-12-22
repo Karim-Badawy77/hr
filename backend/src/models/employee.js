@@ -57,6 +57,7 @@ export const COLLEGES = [
   'الكلية العسكرية التكنولوجية',
   'جامعي',
   'كلية الضباط الاحتياط',
+  'المعهد الفني ق.م',
 ];
 
 export const QUALIFICATION_GRADES = ['ممتاز', 'جيد جدًا', 'جيد', 'مقبول'];
@@ -95,7 +96,13 @@ const employeeSchema = new mongoose.Schema(
             unique: true,
             match: [/^\d{14}$/, "الرقم القومي يجب أن يتكون من 14 رقمًا"],
         },
-        dates: { birth: Date, employment: Date, latestPromotion: Date },
+        dates: { birth: Date, employment: Date, latestPromotion: Date, measurement: Date, currentPosition: Date },
+        serviceBranch: { type: String, trim: true, default: "أ.ذ" },
+        serviceType: { type: String, trim: true },
+        otherDisciplinaryData: { type: String, trim: true },
+        awards: [{ name: String, date: Date, grade: String }],
+        currentCivilTraining: [{ name: String, date: Date, grade: String }],
+        currentMissions: [{ name: String, date: Date, grade: String }],
         height: { type: Number, min: 0 },
         weight: { type: Number, min: 0 },
         phones: { type: [String], default: [] },
@@ -144,6 +151,9 @@ const employeeSchema = new mongoose.Schema(
                 to: String,
                 direct: { type: String, enum: [...QUALIFICATION_GRADES, ''] },
                 approved: { type: String, enum: [...QUALIFICATION_GRADES, ''] },
+                reportType: String,
+                remark: String,
+                directDegree: { type: Number, min: 0, max: 100 },
                 degree: { type: Number, min: 0, max: 100 },
             },
         ],
